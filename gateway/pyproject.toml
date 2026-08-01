@@ -1,0 +1,33 @@
+[project]
+name = "theguardian-gateway"
+version = "0.1.0"
+description = "The Guardian MCP gateway: policy engine, injection scanner, proxy, and audit logging"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2.0",
+    "pydantic>=2",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "types-PyYAML",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["theguardian"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
