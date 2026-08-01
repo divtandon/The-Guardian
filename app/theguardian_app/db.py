@@ -21,8 +21,11 @@ DEFAULT_DB_PATH = Path(
 )
 
 
-def get_connection(db_path: str | Path = DEFAULT_DB_PATH) -> sqlite3.Connection:
-    conn = sqlite3.connect(db_path, check_same_thread=False)
+def get_connection(db_path: str | Path | None = None) -> sqlite3.Connection:
+    # read the module global at call time (not as a bound default) so tests can
+    # monkeypatch DEFAULT_DB_PATH and have it actually take effect
+    resolved_path = db_path if db_path is not None else DEFAULT_DB_PATH
+    conn = sqlite3.connect(resolved_path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 
