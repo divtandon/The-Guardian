@@ -68,12 +68,18 @@ def fetch_activity(
 
 
 def fetch_alerts(
-    conn: sqlite3.Connection, *, min_risk_score: float = 0.4, limit: int = 100
+    conn: sqlite3.Connection, *, min_risk_score: float = 0.0, limit: int = 100
 ) -> list[dict[str, Any]]:
+    """Every blocked/flagged event, optionally narrowed to a minimum risk score.
+
+    Policy-blocked calls carry risk_score 0.0 (the scanner never ran), so this is an
+    AND narrowing filter, not an OR — an OR here would make every allowed call an
+    "alert" the moment min_risk_score is 0.0, which defeats the point of the page.
+    """
     if not _table_exists(conn):
         return []
     rows = conn.execute(
-        "SELECT * FROM audit_log WHERE decision IN ('flagged', 'blocked') OR risk_score >= ?"
+        "SELECT * FROM audit_log WHERE decision IN ('flagged', 'blocked') AND risk_score >= ?"
         " ORDER BY timestamp DESC LIMIT ?",
         (min_risk_score, limit),
     ).fetchall()

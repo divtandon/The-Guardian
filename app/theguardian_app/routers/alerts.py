@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api/alerts", tags=["alerts"])
 
 @router.get("")
 def list_alerts(
-    min_risk_score: float = Query(default=0.4, ge=0.0, le=1.0),
+    min_risk_score: float = Query(default=0.0, ge=0.0, le=1.0),
     limit: int = Query(default=100, ge=1, le=500),
 ) -> dict[str, Any]:
     conn = get_connection()

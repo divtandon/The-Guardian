@@ -50,25 +50,26 @@ class AgentPolicyIn(BaseModel):
     allowed_servers: list[ServerPolicyIn] = Field(default_factory=list)
 
 
-def _load() -> dict[str, Any]:
+def load_policy_file() -> dict[str, Any]:
+    """Shared by this router and `ui/policy_page.py` — both read/write the same file."""
     if not DEFAULT_POLICY_PATH.exists():
         return dict(_EMPTY_POLICY)
     return yaml.safe_load(DEFAULT_POLICY_PATH.read_text()) or dict(_EMPTY_POLICY)
 
 
-def _save(data: dict[str, Any]) -> None:
+def save_policy_file(data: dict[str, Any]) -> None:
     DEFAULT_POLICY_PATH.parent.mkdir(parents=True, exist_ok=True)
     DEFAULT_POLICY_PATH.write_text(yaml.safe_dump(data, sort_keys=False))
 
 
 @router.get("")
 def get_policies() -> dict[str, Any]:
-    return _load()
+    return load_policy_file()
 
 
 @router.put("/{agent_id}")
 def put_policy(agent_id: str, policy: AgentPolicyIn) -> dict[str, Any]:
-    data = _load()
+    data = load_policy_file()
     data.setdefault("agents", {})[agent_id] = policy.model_dump(exclude_none=True)
-    _save(data)
+    save_policy_file(data)
     return data
