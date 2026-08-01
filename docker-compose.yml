@@ -1,0 +1,23 @@
+services:
+  gateway:
+    build:
+      context: ./gateway
+    volumes:
+      - guardian-data:/data
+    environment:
+      - GUARDIAN_DB_PATH=/data/audit.db
+
+  app:
+    build:
+      context: ./app
+    ports:
+      - "8000:8000"
+    volumes:
+      - guardian-data:/data
+    environment:
+      - GUARDIAN_DB_PATH=/data/audit.db
+    depends_on:
+      - gateway
+
+volumes:
+  guardian-data:
