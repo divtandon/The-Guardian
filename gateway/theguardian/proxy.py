@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from contextlib import AsyncExitStack
 from types import TracebackType
-from typing import Any
+from typing import Any, Self
 
 from mcp.client.client import Client
 from mcp.types import CallToolResult, TextContent
@@ -27,7 +27,7 @@ class GatewayProxy:
         self.downstream = downstream
         self._stack = AsyncExitStack()
 
-    async def __aenter__(self) -> GatewayProxy:
+    async def __aenter__(self) -> Self:
         for client in self.downstream.values():
             await self._stack.enter_async_context(client)
         return self

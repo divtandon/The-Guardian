@@ -78,15 +78,16 @@ class PolicyEngine:
                     reason=f"path '{path}' is outside allowed_paths for server '{server}'",
                 )
 
-        if server_policy.max_calls_per_minute is not None:
-            if not self._check_rate_limit(agent_id, server, server_policy.max_calls_per_minute):
-                return PolicyDecision(
-                    allowed=False,
-                    reason=(
-                        f"rate limit exceeded "
-                        f"({server_policy.max_calls_per_minute}/min) for server '{server}'"
-                    ),
-                )
+        if server_policy.max_calls_per_minute is not None and not self._check_rate_limit(
+            agent_id, server, server_policy.max_calls_per_minute
+        ):
+            return PolicyDecision(
+                allowed=False,
+                reason=(
+                    f"rate limit exceeded "
+                    f"({server_policy.max_calls_per_minute}/min) for server '{server}'"
+                ),
+            )
 
         return PolicyDecision(allowed=True, reason="allowed")
 

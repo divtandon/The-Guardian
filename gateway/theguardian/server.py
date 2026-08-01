@@ -8,7 +8,7 @@ and which downstream connection to use.
 
 from __future__ import annotations
 
-import mcp.types as types
+from mcp import types
 from mcp.server.lowlevel import Server
 from mcp.server.lowlevel.server import ServerRequestContext
 
