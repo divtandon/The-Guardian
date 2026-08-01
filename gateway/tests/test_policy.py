@@ -1,3 +1,4 @@
+import os
 import textwrap
 from pathlib import Path
 
@@ -128,3 +129,29 @@ def test_reload_picks_up_policy_changes(engine: PolicyEngine, tmp_path: Path) ->
 
     decision = engine.is_allowed("new-agent", "web-search", "search")
     assert decision.allowed is True
+
+
+def test_is_allowed_auto_reloads_when_the_file_changes_on_disk(
+    engine: PolicyEngine, tmp_path: Path
+) -> None:
+    """The dashboard (Phase 3) edits policy.yaml from a separate process — the
+    gateway must pick that up without anyone calling reload() explicitly."""
+    policy_file = tmp_path / "policy.yaml"
+    assert engine.is_allowed("another-agent", "web-search", "search").allowed is False
+
+    new_mtime = policy_file.stat().st_mtime + 5
+    policy_file.write_text(
+        textwrap.dedent(
+            """
+            agents:
+              another-agent:
+                allowed_servers:
+                  - name: "web-search"
+                    allowed_tools: ["search"]
+            default_policy: deny
+            """
+        )
+    )
+    os.utime(policy_file, (new_mtime, new_mtime))
+
+    assert engine.is_allowed("another-agent", "web-search", "search").allowed is True

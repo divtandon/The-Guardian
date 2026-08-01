@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import time
 from collections import defaultdict
 from fnmatch import fnmatch
@@ -12,20 +13,37 @@ import yaml
 
 from theguardian.models import PolicyConfig, PolicyDecision
 
-DEFAULT_POLICY_PATH = Path(__file__).parent / "config" / "policy.yaml"
+DEFAULT_POLICY_PATH = Path(
+    os.environ.get("GUARDIAN_POLICY_PATH", str(Path(__file__).parent / "config" / "policy.yaml"))
+)
 
 
 class PolicyEngine:
-    """Loads policy.yaml and evaluates agent/server/tool calls against it."""
+    """Loads policy.yaml and evaluates agent/server/tool calls against it.
+
+    Checks the file's mtime on every call and reloads automatically when it
+    changes, so an edit made through the dashboard (a separate process, possibly
+    a separate container) takes effect without restarting the gateway.
+    """
 
     def __init__(self, policy_path: str | Path = DEFAULT_POLICY_PATH) -> None:
         self._path = Path(policy_path)
         self._config = self._load()
+        self._mtime = self._path.stat().st_mtime
         self._call_history: dict[tuple[str, str], list[float]] = defaultdict(list)
 
     def reload(self) -> None:
         """Re-read policy.yaml from disk, picking up edits without a restart."""
         self._config = self._load()
+        self._mtime = self._path.stat().st_mtime
+
+    def _maybe_reload(self) -> None:
+        try:
+            current_mtime = self._path.stat().st_mtime
+        except OSError:
+            return
+        if current_mtime != self._mtime:
+            self.reload()
 
     def _load(self) -> PolicyConfig:
         raw = yaml.safe_load(self._path.read_text()) or {}
@@ -38,6 +56,7 @@ class PolicyEngine:
         tool: str,
         params: dict[str, Any] | None = None,
     ) -> PolicyDecision:
+        self._maybe_reload()
         params = params or {}
 
         agent_policy = self._config.agents.get(agent_id)
