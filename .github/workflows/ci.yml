@@ -16,5 +16,9 @@ jobs:
           python-version: "3.13"
       - name: Install gateway package
         run: pip install -e "./gateway[dev]"
-      - name: Placeholder (lint/type/test wired up once Phase 1 code lands)
-        run: echo "gateway CI skeleton ready"
+      - name: Lint (ruff)
+        run: ruff check gateway demo
+      - name: Type-check (mypy)
+        run: mypy gateway/theguardian
+      - name: Test (pytest)
+        run: pytest gateway/tests
