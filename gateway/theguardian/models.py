@@ -35,3 +35,11 @@ class PolicyDecision(BaseModel):
 
     allowed: bool
     reason: str
+
+
+class ScanResult(BaseModel):
+    """Result of scanning a tool response for likely prompt-injection content."""
+
+    risk_score: float
+    matched_patterns: list[str] = Field(default_factory=list)
+    action: Literal["pass", "flag", "block"]
