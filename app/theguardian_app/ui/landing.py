@@ -3,8 +3,14 @@ from the rest of the dashboard's light, data-dense pages — this is the front
 door, so it gets the flashier treatment. The animated background is a plain
 <canvas> + vanilla JS sine-wave animation, hand-written below — no external
 animation library, no paid service, nothing that needs a network request to
-render. The four feature cards map 1:1 onto real functionality: the policy
-engine, the scanner, the audit log, and the policy editor.
+render. The canvas sits in its own full-bleed wrapper behind the hero text so
+it spans the entire screen width, not just the width of the text column.
+
+The "How it works" section exists specifically for a reader with zero security
+or CS background — someone who has never heard "prompt injection" and just
+wants to know what this thing does for them and why they'd want it. The
+feature cards below it map 1:1 onto real functionality: the policy engine,
+the scanner, the audit log, and the policy editor.
 """
 
 from __future__ import annotations
@@ -48,20 +54,36 @@ HERO_HTML = f"""
     white-space: nowrap;
 }}
 .gl-cta:hover {{ border-color: #eb6834; color: #eb6834; }}
-.gl-hero {{
+
+/* the canvas lives in this full-width wrapper, behind the (narrower, centered)
+   text column, so the animation spans the whole screen instead of just the
+   text's max-width */
+.gl-hero-wrap {{
     position: relative;
     flex: 1;
     display: flex;
     align-items: center;
     width: 100%;
+    overflow: hidden;
+}}
+.gl-hero-wrap canvas {{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.9;
+    pointer-events: none;
+}}
+.gl-hero {{
+    position: relative;
+    z-index: 1;
+    width: 100%;
     max-width: 1100px;
     margin: 0 auto;
     padding: 64px 32px;
     box-sizing: border-box;
-    overflow: hidden;
 }}
-.gl-hero canvas {{ position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.8; pointer-events: none; }}
-.gl-hero-content {{ position: relative; z-index: 1; max-width: 680px; }}
+.gl-hero-content {{ max-width: 620px; }}
 .gl-eyebrow {{
     color: #eb6834;
     font-size: 13px;
@@ -92,6 +114,45 @@ HERO_HTML = f"""
     font-size: 15px;
 }}
 .gl-btn-secondary:hover {{ border-color: #ffffff; }}
+
+/* "How it works" — written for someone who has never heard "prompt injection" */
+.gl-explain {{
+    background: #0d0d0d;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 72px 32px;
+}}
+.gl-explain-inner {{ max-width: 1100px; margin: 0 auto; }}
+.gl-explain h2 {{ font-size: 28px; font-weight: 800; margin: 0 0 12px; }}
+.gl-explain > .gl-explain-inner > p {{
+    color: #c3c2b7;
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 720px;
+    margin: 0 0 40px;
+}}
+.gl-steps {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }}
+.gl-step {{
+    background: #151513;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 24px;
+}}
+.gl-step-num {{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #eb6834;
+    color: #0a0a0a;
+    font-weight: 800;
+    font-size: 14px;
+    margin-bottom: 14px;
+}}
+.gl-step h3 {{ font-size: 16px; font-weight: 700; margin: 0 0 8px; }}
+.gl-step p {{ font-size: 14px; color: #898781; line-height: 1.6; margin: 0; }}
+
 .gl-features {{
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -105,6 +166,7 @@ HERO_HTML = f"""
 .gl-feature p {{ font-size: 13px; color: #898781; line-height: 1.5; margin: 0; }}
 @media (max-width: 900px) {{
     .gl-features {{ grid-template-columns: repeat(2, 1fr); }}
+    .gl-steps {{ grid-template-columns: 1fr; }}
     .gl-headline {{ font-size: 32px; }}
 }}
 @media (max-width: 600px) {{
@@ -122,6 +184,7 @@ HERO_HTML = f"""
   </div>
   <div class="gl-links">
     <a href="#top">Overview</a>
+    <a href="#how-it-works">How it works</a>
     <a href="#features">Features</a>
     <a href="/activity">Dashboard</a>
     <a href="{REPO_URL}#readme" target="_blank" rel="noopener">Docs</a>
@@ -129,19 +192,51 @@ HERO_HTML = f"""
   <a class="gl-cta" href="{REPO_URL}" target="_blank" rel="noopener">View on GitHub</a>
 </nav>
 
-<section class="gl-hero" id="top">
+<div class="gl-hero-wrap" id="top">
   <canvas id="guardian-hero-canvas"></canvas>
-  <div class="gl-hero-content">
-    <div class="gl-eyebrow">MCP Security Gateway</div>
-    <h1 class="gl-headline">Bridge the power of AI with the&nbsp;<span class="accent">safety</span> of control.</h1>
-    <p class="gl-sub">
-      The Guardian sits between your agent and the tools it uses — enforcing
-      policy, detecting hidden instructions, and giving you a full record of
-      every call, before any of it reaches the agent.
+  <section class="gl-hero">
+    <div class="gl-hero-content">
+      <div class="gl-eyebrow">MCP Security Gateway</div>
+      <h1 class="gl-headline">Bridge the power of AI with the&nbsp;<span class="accent">safety</span> of control.</h1>
+      <p class="gl-sub">
+        The Guardian sits between your agent and the tools it uses — enforcing
+        policy, detecting hidden instructions, and giving you a full record of
+        every call, before any of it reaches the agent.
+      </p>
+      <div class="gl-actions">
+        <a class="gl-btn-primary" href="/activity">Explore Dashboard</a>
+        <a class="gl-btn-secondary" href="{REPO_URL}#readme" target="_blank" rel="noopener">Read the Docs</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="gl-explain" id="how-it-works">
+  <div class="gl-explain-inner">
+    <h2>New here? Here's what this actually does.</h2>
+    <p>
+      AI assistants are increasingly given real access — to your files, your inbox, your
+      company's internal tools. That's powerful, but it also means a single hidden
+      instruction inside a document or webpage could trick the assistant into leaking data
+      or taking an action nobody approved. That's called a <strong>prompt injection
+      attack</strong>. The Guardian sits in between and stops it, in three steps:
     </p>
-    <div class="gl-actions">
-      <a class="gl-btn-primary" href="/activity">Explore Dashboard</a>
-      <a class="gl-btn-secondary" href="{REPO_URL}#readme" target="_blank" rel="noopener">Read the Docs</a>
+    <div class="gl-steps">
+      <div class="gl-step">
+        <div class="gl-step-num">1</div>
+        <h3>The agent asks</h3>
+        <p>Your AI assistant tries to use a tool — read a file, browse the web, call an internal API.</p>
+      </div>
+      <div class="gl-step">
+        <div class="gl-step-num">2</div>
+        <h3>The Guardian checks</h3>
+        <p>The request is checked against a permission list, and the response is scanned for hidden instructions — before any of it reaches the agent.</p>
+      </div>
+      <div class="gl-step">
+        <div class="gl-step-num">3</div>
+        <h3>You stay in control</h3>
+        <p>Nothing unapproved gets through. Every decision is written to a log, so you always know what happened and why.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -214,15 +309,17 @@ HERO_SCRIPT = """
   // could not guarantee — this is what actually fixes the 300x150 fallback size.
   new ResizeObserver(resize).observe(canvas.parentElement);
 
-  const colors = ['#1baf7a', '#2a78d6', '#eb6834'];
-  const threads = Array.from({length: 5}, (_, i) => ({
-    amplitude: (20 + Math.random() * 30) * dpr,
-    frequency: 0.0015 + Math.random() * 0.0015,
+  // more threads than a typical hero animation, spread across the full width
+  // of the screen now that the canvas isn't confined to the text column
+  const colors = ['#1baf7a', '#2a78d6', '#eb6834', '#1baf7a', '#2a78d6', '#eb6834'];
+  const threads = Array.from({length: 9}, (_, i) => ({
+    amplitude: (18 + Math.random() * 34) * dpr,
+    frequency: 0.0009 + Math.random() * 0.0013,
     phase: Math.random() * Math.PI * 2,
-    speed: 0.008 + Math.random() * 0.01,
-    yOffset: 0.25 + (i / 4) * 0.5,
+    speed: 0.006 + Math.random() * 0.012,
+    yOffset: 0.12 + (i / 8) * 0.76,
     color: colors[i % colors.length],
-    lineWidth: (1.2 + Math.random()) * dpr,
+    lineWidth: (1.1 + Math.random() * 1.4) * dpr,
   }));
 
   let t = 0;
@@ -230,10 +327,10 @@ HERO_SCRIPT = """
     ctx.clearRect(0, 0, width, height);
     threads.forEach((th) => {
       ctx.beginPath();
-      ctx.shadowBlur = 10 * dpr;
+      ctx.shadowBlur = 12 * dpr;
       ctx.shadowColor = th.color;
       ctx.strokeStyle = th.color;
-      ctx.globalAlpha = 0.5;
+      ctx.globalAlpha = 0.55;
       ctx.lineWidth = th.lineWidth;
       const baseY = height * th.yOffset;
       for (let x = 0; x <= width; x += 6 * dpr) {
