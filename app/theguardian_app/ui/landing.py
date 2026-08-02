@@ -15,7 +15,10 @@ HERO_HTML = f"""
 <div class="guardian-landing">
 <style>
 .guardian-landing {{
+    min-height: 100vh;
     width: 100%;
+    display: flex;
+    flex-direction: column;
     background: #0a0a0a;
     color: #ffffff;
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -45,7 +48,18 @@ HERO_HTML = f"""
     white-space: nowrap;
 }}
 .gl-cta:hover {{ border-color: #eb6834; color: #eb6834; }}
-.gl-hero {{ position: relative; padding: 96px 32px 64px; max-width: 1100px; margin: 0 auto; overflow: hidden; }}
+.gl-hero {{
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 64px 32px;
+    box-sizing: border-box;
+    overflow: hidden;
+}}
 .gl-hero canvas {{ position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.8; pointer-events: none; }}
 .gl-hero-content {{ position: relative; z-index: 1; max-width: 680px; }}
 .gl-eyebrow {{
