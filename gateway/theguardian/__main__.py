@@ -17,7 +17,12 @@ from pathlib import Path
 import uvicorn
 from mcp.client.client import Client
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "demo"))
+_DEFAULT_DEMO_PATH = Path(__file__).parent.parent.parent / "demo"
+DEMO_PATH = Path(os.environ.get("GUARDIAN_DEMO_PATH", str(_DEFAULT_DEMO_PATH)))
+# a real (non-editable) `pip install .` copies this file into site-packages, so the
+# __file__-relative default only resolves correctly for an editable/dev install —
+# the env var is what makes this work from a built Docker image (see gateway/Dockerfile)
+sys.path.insert(0, str(DEMO_PATH))
 from mock_downstream_server import build_mock_filesystem_server  # type: ignore[import-not-found]
 
 from theguardian.audit import AuditLogger
