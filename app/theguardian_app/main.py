@@ -3,6 +3,8 @@ from nicegui import ui
 
 from theguardian_app.routers import activity, alerts, policies
 from theguardian_app.ui import activity_page, alerts_page, policy_page, scan_test_page  # noqa: F401
+from theguardian_app.ui.landing import HERO_HTML, HERO_SCRIPT
+from theguardian_app.ui.theme import apply_theme
 
 app = FastAPI(title="The Guardian")
 app.include_router(activity.router)
@@ -17,15 +19,9 @@ def health() -> dict[str, str]:
 
 @ui.page("/")
 def home() -> None:
-    ui.label("The Guardian").classes("text-3xl font-bold")
-    ui.label(
-        "MCP security gateway — activity, alerts, policy, and a live scan-test playground."
-    ).classes("text-gray-500 mb-4")
-    with ui.row().classes("gap-4"):
-        ui.link("Activity", "/activity").classes("text-lg")
-        ui.link("Alerts", "/alerts").classes("text-lg")
-        ui.link("Policy", "/policies").classes("text-lg")
-        ui.link("Scan test", "/scan-test").classes("text-lg")
+    apply_theme()
+    ui.html(HERO_HTML, sanitize=False)
+    ui.add_body_html(HERO_SCRIPT)
 
 
 ui.run_with(app, title="The Guardian", mount_path="/")

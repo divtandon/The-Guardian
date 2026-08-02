@@ -1,0 +1,233 @@
+"""The marketing-style landing page (the home page, `/`). Deliberately distinct
+from the rest of the dashboard's light, data-dense pages — this is the front
+door, so it gets the flashier treatment. The animated background is a plain
+<canvas> + vanilla JS sine-wave animation, hand-written below — no external
+animation library, no paid service, nothing that needs a network request to
+render. The four feature cards map 1:1 onto real functionality: the policy
+engine, the scanner, the audit log, and the policy editor.
+"""
+
+from __future__ import annotations
+
+REPO_URL = "https://github.com/divtandon/The-Guardian"
+
+HERO_HTML = f"""
+<div class="guardian-landing">
+<style>
+.guardian-landing {{
+    position: relative;
+    left: 50%;
+    width: 100vw;
+    margin-left: -50vw;
+    background: #0a0a0a;
+    color: #ffffff;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}}
+.guardian-landing a {{ text-decoration: none; color: inherit; }}
+.gl-nav {{
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    background: rgba(10, 10, 10, 0.85);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}}
+.gl-logo {{ display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: 0.04em; }}
+.gl-logo svg {{ color: #eb6834; width: 22px; height: 22px; }}
+.gl-links {{ display: flex; align-items: center; gap: 28px; font-size: 14px; color: #c3c2b7; }}
+.gl-links a:hover {{ color: #ffffff; }}
+.gl-cta {{
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    white-space: nowrap;
+}}
+.gl-cta:hover {{ border-color: #eb6834; color: #eb6834; }}
+.gl-hero {{ position: relative; padding: 96px 32px 64px; max-width: 1100px; margin: 0 auto; overflow: hidden; }}
+.gl-hero canvas {{ position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.8; pointer-events: none; }}
+.gl-hero-content {{ position: relative; z-index: 1; max-width: 680px; }}
+.gl-eyebrow {{
+    color: #eb6834;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+}}
+.gl-headline {{ font-size: 44px; font-weight: 800; line-height: 1.15; margin-bottom: 20px; }}
+.gl-headline .accent {{ color: #eb6834; }}
+.gl-sub {{ font-size: 17px; color: #c3c2b7; line-height: 1.6; margin-bottom: 32px; max-width: 560px; }}
+.gl-actions {{ display: flex; gap: 12px; }}
+.gl-btn-primary {{
+    background: #eb6834;
+    color: #0a0a0a;
+    font-weight: 600;
+    padding: 12px 22px;
+    border-radius: 6px;
+    font-size: 15px;
+}}
+.gl-btn-primary:hover {{ background: #f5804f; }}
+.gl-btn-secondary {{
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    font-weight: 600;
+    padding: 12px 22px;
+    border-radius: 6px;
+    font-size: 15px;
+}}
+.gl-btn-secondary:hover {{ border-color: #ffffff; }}
+.gl-features {{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: rgba(255, 255, 255, 0.08);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}}
+.gl-feature {{ background: #0a0a0a; padding: 28px 24px; }}
+.gl-feature svg {{ color: #eb6834; width: 22px; height: 22px; margin-bottom: 14px; }}
+.gl-feature h3 {{ font-size: 15px; font-weight: 700; margin: 0 0 8px; }}
+.gl-feature p {{ font-size: 13px; color: #898781; line-height: 1.5; margin: 0; }}
+@media (max-width: 900px) {{
+    .gl-features {{ grid-template-columns: repeat(2, 1fr); }}
+    .gl-headline {{ font-size: 32px; }}
+}}
+@media (max-width: 600px) {{
+    .gl-links {{ display: none; }}
+    .gl-features {{ grid-template-columns: 1fr; }}
+}}
+</style>
+
+<nav class="gl-nav">
+  <div class="gl-logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/>
+    </svg>
+    THE GUARDIAN
+  </div>
+  <div class="gl-links">
+    <a href="#top">Overview</a>
+    <a href="#features">Features</a>
+    <a href="/activity">Dashboard</a>
+    <a href="{REPO_URL}#readme" target="_blank" rel="noopener">Docs</a>
+  </div>
+  <a class="gl-cta" href="{REPO_URL}" target="_blank" rel="noopener">View on GitHub</a>
+</nav>
+
+<section class="gl-hero" id="top">
+  <canvas id="guardian-hero-canvas"></canvas>
+  <div class="gl-hero-content">
+    <div class="gl-eyebrow">MCP Security Gateway</div>
+    <h1 class="gl-headline">Bridge the power of AI with the&nbsp;<span class="accent">safety</span> of control.</h1>
+    <p class="gl-sub">
+      The Guardian sits between your agent and the tools it uses — enforcing
+      policy, detecting hidden instructions, and giving you a full record of
+      every call, before any of it reaches the agent.
+    </p>
+    <div class="gl-actions">
+      <a class="gl-btn-primary" href="/activity">Explore Dashboard</a>
+      <a class="gl-btn-secondary" href="{REPO_URL}#readme" target="_blank" rel="noopener">Read the Docs</a>
+    </div>
+  </div>
+</section>
+
+<section class="gl-features" id="features">
+  <div class="gl-feature">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/>
+    </svg>
+    <h3>Deny-by-Default</h3>
+    <p>Block by default. Allow intentionally.</p>
+  </div>
+  <div class="gl-feature">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3l10 18H2L12 3z"/><line x1="12" y1="9" x2="12" y2="14"/><circle cx="12" cy="17" r="0.6" fill="currentColor" stroke="none"/>
+    </svg>
+    <h3>Injection Detection</h3>
+    <p>Stop hidden instructions before they spread.</p>
+  </div>
+  <div class="gl-feature">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+      <circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/>
+    </svg>
+    <h3>Everything Logged</h3>
+    <p>Complete audit trail for every action.</p>
+  </div>
+  <div class="gl-feature">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="7" cy="15" r="4"/><path d="M9.5 12.5L20 2M20 2v4h-4M20 2l-3 3"/>
+    </svg>
+    <h3>Policy, Your Way</h3>
+    <p>Adapt and enforce policy in real time.</p>
+  </div>
+</section>
+</div>
+"""
+
+HERO_SCRIPT = """
+<script>
+(function() {
+  const canvas = document.getElementById('guardian-hero-canvas');
+  if (!canvas || canvas.dataset.glInit) return;
+  canvas.dataset.glInit = '1';
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  let width = 0, height = 0;
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    width = canvas.width = rect.width * dpr;
+    height = canvas.height = rect.height * dpr;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const colors = ['#1baf7a', '#2a78d6', '#eb6834'];
+  const threads = Array.from({length: 5}, (_, i) => ({
+    amplitude: (20 + Math.random() * 30) * dpr,
+    frequency: 0.0015 + Math.random() * 0.0015,
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.008 + Math.random() * 0.01,
+    yOffset: 0.25 + (i / 4) * 0.5,
+    color: colors[i % colors.length],
+    lineWidth: (1.2 + Math.random()) * dpr,
+  }));
+
+  let t = 0;
+  function drawFrame() {
+    ctx.clearRect(0, 0, width, height);
+    threads.forEach((th) => {
+      ctx.beginPath();
+      ctx.shadowBlur = 10 * dpr;
+      ctx.shadowColor = th.color;
+      ctx.strokeStyle = th.color;
+      ctx.globalAlpha = 0.5;
+      ctx.lineWidth = th.lineWidth;
+      const baseY = height * th.yOffset;
+      for (let x = 0; x <= width; x += 6 * dpr) {
+        const y = baseY + Math.sin(x * th.frequency + th.phase + t * th.speed) * th.amplitude;
+        if (x === 0) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); }
+      }
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) {
+    drawFrame();  // one static frame, no animation loop
+  } else {
+    (function animate() {
+      drawFrame();
+      t += 1;
+      requestAnimationFrame(animate);
+    })();
+  }
+})();
+</script>
+"""
