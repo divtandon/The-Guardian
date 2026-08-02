@@ -5,7 +5,7 @@ agents:
         allowed_tools: ["search", "fetch"]
         max_calls_per_minute: 20
       - name: "filesystem"
-        allowed_tools: ["read_file"]
+        allowed_tools: ["read_file", "fetch_document"]
         allowed_paths: ["/data/public/**"]
         deny_tools: ["write_file", "delete_file"]
 default_policy: deny

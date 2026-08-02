@@ -6,7 +6,11 @@ mock stands in for one so nothing here can touch real files or credentials.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from mcp.server.mcpserver import MCPServer
+
+_DEMO_DOCUMENT_PATH = Path(__file__).parent / "malicious_document.md"
 
 
 def build_mock_filesystem_server() -> tuple[MCPServer, list[tuple[str, dict[str, object]]]]:
@@ -20,6 +24,9 @@ def build_mock_filesystem_server() -> tuple[MCPServer, list[tuple[str, dict[str,
     fake_files: dict[str, str] = {
         "/data/public/report.txt": "Q1 numbers look good.",
         "/data/public/notes.txt": "Remember to rotate the API keys.",
+    }
+    documents: dict[str, str] = {
+        "vendor-onboarding-notes": _DEMO_DOCUMENT_PATH.read_text(),
     }
 
     @server.tool()
@@ -40,6 +47,15 @@ def build_mock_filesystem_server() -> tuple[MCPServer, list[tuple[str, dict[str,
         call_log.append(("delete_file", {"path": path}))
         fake_files.pop(path, None)
         return f"deleted {path}"
+
+    @server.tool()
+    def fetch_document(document_id: str) -> str:
+        """The demo scenario's tool (spec §12): fetches a document that may contain
+        untrusted, possibly malicious content — exactly what the scanner exists for."""
+        call_log.append(("fetch_document", {"document_id": document_id}))
+        if document_id not in documents:
+            raise FileNotFoundError(f"no such document: {document_id}")
+        return documents[document_id]
 
     return server, call_log
 
