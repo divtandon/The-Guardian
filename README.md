@@ -1,12 +1,12 @@
 # The Guardian
 
-A security & policy gateway for MCP-connected AI agents.
+Hey — I'm Divyanshu, a CS junior at ASU. This is a security gateway for MCP-connected AI agents, and it's the project I built to actually understand a problem I kept reading about instead of just nodding along to it: an agent hooked up to real tools (a filesystem, an API, a webpage) inherits whatever access those tools have, and a single sentence hidden in a document it fetches can quietly redirect it into misusing that access. No stolen credentials, no malware, just text.
 
-The Guardian sits between an AI agent and the MCP (Model Context Protocol) tool servers it calls. It enforces least-privilege policy on every tool call, scans tool *responses* for prompt-injection attempts before they reach the agent's context, logs a full audit trail, and exposes a dashboard for monitoring and policy configuration.
+The Guardian sits between an agent and the MCP tool servers it calls. Every tool call goes through a deny-by-default policy check before it's forwarded anywhere, and every tool *response* gets scanned for injection attempts before the agent ever sees it. Everything gets logged, and there's a dashboard to watch it happen and tune policy live.
 
-It's explicitly a proof of concept, not a production security product — see [PROJECT_SPEC.md](PROJECT_SPEC.md) §2 and [docs/threat-model.md](docs/threat-model.md)'s "Responsible use" section.
+To be upfront: this is a proof of concept I built to learn the problem deeply and show that I understand it, not something I'm pitching as a production security product. There are real commercial MCP gateways doing this at scale — I'm not competing with them. See `PROJECT_SPEC.md` §2 and the "Responsible use" note in `docs/threat-model.md` if you want the full framing.
 
-## Architecture
+## How it fits together
 
 ```mermaid
 flowchart LR
@@ -30,25 +30,25 @@ flowchart LR
     App -->|"dashboard"| UI["Activity, Alerts,\nPolicy editor, Scan-test"]
 ```
 
-From the agent's point of view, The Guardian **is** the MCP server it's talking to. Internally it's also an MCP *client* to the real tool servers, so every request and response passes through policy + scanning middleware before it goes anywhere.
+From the agent's side, The Guardian just *is* the MCP server it's talking to. Behind the scenes it's also an MCP client to the real tool servers, so nothing goes out or comes back without passing through policy and scanning first.
 
-## Quickstart
+## Running it
 
-**Local (Python 3.11+):**
+**Locally (Python 3.11+):**
 
 ```bash
 pip install -e "./gateway[dev]"
 pip install -e "./app[dev]"
 
-pytest gateway/tests app/tests          # 72 tests
+pytest gateway/tests app/tests          # 72 tests, all green as of this writing
 ruff check gateway demo app
 mypy gateway/theguardian app/theguardian_app
 
-./demo/run_demo.sh                      # the staged injection scenario, spec §12
+./demo/run_demo.sh                      # watch the injection get caught, step by step
 uvicorn theguardian_app.main:app --app-dir app   # dashboard at http://127.0.0.1:8000
 ```
 
-**Docker:**
+**Or with Docker, if you just want to see it running:**
 
 ```bash
 docker compose up --build
@@ -56,19 +56,20 @@ docker compose up --build
 # gateway:    http://127.0.0.1:8765/mcp  (streamable HTTP)
 ```
 
-Both containers share the same `policy.yaml` (bind-mounted from `gateway/theguardian/config/`) and the same SQLite audit log (a named volume) — editing policy through the dashboard takes effect in the running gateway container without a restart.
+Both containers point at the same `policy.yaml` (bind-mounted, not baked into either image) and the same SQLite audit log. I tested this specifically — edit an agent's policy from the dashboard while the gateway container is running, and it picks it up on the next call, no restart. That was one of the harder pieces to get right and I'm kind of proud of it.
 
-## Repository layout
+## What's in here
 
-- `gateway/` — the MCP gateway server, policy engine, injection scanner, and audit logger (`theguardian` package)
-- `app/` — FastAPI REST API + NiceGUI dashboard (`theguardian_app` package)
-- `demo/` — mock downstream MCP server and the staged injection scenario
-- `scripts/` — `llm_judge_eval.py`, the opt-in heuristic-vs-LLM comparison (stretch goal, spec §14)
-- `docs/` — [threat-model.md](docs/threat-model.md) (scanner rules mapped to OWASP's LLM Top 10) and [test-plan.md](docs/test-plan.md) (what's tested and how)
+- `gateway/` — the MCP gateway itself: policy engine, injection scanner, audit logger (`theguardian` package)
+- `app/` — the FastAPI + NiceGUI dashboard (`theguardian_app` package)
+- `demo/` — a mock downstream server and the staged injection scenario I use to show this actually works
+- `scripts/llm_judge_eval.py` — an optional side-by-side comparison of my heuristic scanner against an LLM judge, precision/recall and all
+- `docs/threat-model.md` — every scanner rule, why it exists, and what it maps to in OWASP's LLM Top 10
+- `docs/test-plan.md` — an honest accounting of what's tested and what still isn't
 
-## Status
+## Where it stands
 
-All four phases of `PROJECT_SPEC.md` §11 are built:
+All four phases from my original build plan (`PROJECT_SPEC.md` §11) are done:
 
 - [x] Phase 0 — repo scaffold
 - [x] Phase 1 — core proxy + policy engine
@@ -76,20 +77,20 @@ All four phases of `PROJECT_SPEC.md` §11 are built:
 - [x] Phase 3 — API + dashboard
 - [x] Phase 4 — Docker, CI, demo, docs
 
-## What this project draws on
+## Why it looks the way it does
 
-This started as a from-scratch build of `PROJECT_SPEC.md`, then became a deliberate synthesis of ASU coursework through junior year — each line below is an engineering decision this project actually needed, not a course requirement bolted on for the sake of it:
+I didn't want this to be a tutorial clone of some gateway pattern I found online. Once the core spec was working, I went back through and made sure the harder design decisions actually reflected what I've learned at ASU so far, instead of just picking the first approach that worked:
 
-| Course | Where it shows up |
-|---|---|
-| CSE 365 (Information Assurance) / pwn.college | The injection scanner and [docs/threat-model.md](docs/threat-model.md) — the project's reason to exist |
-| CSE 355 (Theory of Computation) + CSE 310 (Data Structures & Algorithms) | The scanner's rules are framed honestly as finite-automaton pattern matches, dispatched in a single pass per category rather than naive per-rule loops |
-| IEE 380 (Probability & Statistics) | Risk scoring is a noisy-OR combination of independent rule weights, not a clipped sum — see the scoring model in the threat model doc — and `scripts/llm_judge_eval.py` reports precision/recall |
-| FSE 294 (SQL) / CSE 412 (Databases) | `audit.py`'s SQLite schema — explicit indices, no unnormalized blobs |
-| FSE 394 / DAT 301 (Python & R data analysis) | The dashboard's activity feed aggregates block-rate and top-denied-tools with real SQL `GROUP BY`, not a Python loop |
-| CSE 360 (Software Engineering) | The whole phased build, one commit per unit, tests alongside code, CI on every push |
-| CSE 464 (Software QA & Testing) | [docs/test-plan.md](docs/test-plan.md) categorizes the suite black-box/white-box and names what isn't covered yet |
-| CSE 330 (Operating Systems) | Docker containerization as the actual isolation boundary between the gateway and the dashboard |
-| CSE 301 (Computing Ethics) | The "Responsible use" section in the threat model doc |
-| CSE 471 (Intro AI) | `scripts/llm_judge_eval.py` — the spec's stretch goal, comparing the heuristic scanner against an LLM judge |
-| CSE 485 (Capstone) | The bar this was held to: something you'd actually show a sponsor, not a toy |
+- **CSE 365 (Information Assurance), which runs on pwn.college** — this is the whole reason the project exists. The scanner and the threat model in `docs/threat-model.md` are basically me applying that class to a problem nobody assigned me.
+- **CSE 355 (Theory of Computation) and CSE 310 (Data Structures & Algorithms)** — the scanner's rules are, honestly, just finite-automaton pattern matching, and I wrote the doc to say that plainly instead of hiding it behind "AI security" language. Rules run in one pass per category, not a naive loop per rule.
+- **IEE 380 (Probability & Statistics)** — the risk score isn't a bag of if-statements. It's a noisy-OR combination of independent rule weights, which is a real way to combine weak evidence, not just clipping a sum at 1.0. `scripts/llm_judge_eval.py` reports precision and recall for the same reason — that's the actual vocabulary for judging a classifier.
+- **FSE 294 (SQL) and CSE 412 (Databases)** — the audit log schema has real indices and isn't just a JSON blob dumped into a table.
+- **FSE 394 and DAT 301 (data analysis in Python and R)** — the dashboard's activity feed computes block-rate and top-denied-tools with actual SQL aggregation, not a Python loop pretending to be one.
+- **CSE 360 (Software Engineering)** — the whole thing was built one commit per unit, tests next to the code that needs them, CI on every single push. Not because a rubric said so — because that's genuinely how I'd want to hand this off to someone.
+- **CSE 464 (Software QA and Testing), which I'm in right now** — `docs/test-plan.md` isn't just "we have tests." It splits black-box from white-box and says outright what isn't covered yet.
+- **CSE 330 (Operating Systems)** — Docker isn't just "it runs in a container" here; it's the actual process isolation boundary between the gateway and the dashboard, and I mean that specifically, not as a buzzword.
+- **CSE 301 (Computing Ethics)** — the "Responsible use" section in the threat model doc isn't boilerplate. I wrote it because a security tool that nobody can inspect isn't one you should trust, and I wanted that stated, not implied.
+- **CSE 471 (Intro AI), also in progress** — `scripts/llm_judge_eval.py` is me actually testing the assumption that a heuristic scanner is "good enough" against a real learned judge, instead of just asserting it.
+- **CSE 485 (Capstone), which starts for real this semester** — this is the bar I held the whole thing to: would I actually be comfortable showing this to a sponsor, not just turning it in.
+
+If you made it this far — thanks for reading. Open an issue or reach out if something looks off; I'd genuinely like to know.
