@@ -169,8 +169,22 @@ HERO_HTML = f"""
 HERO_SCRIPT = """
 <script>
 (function() {
-  const canvas = document.getElementById('guardian-hero-canvas');
-  if (!canvas || canvas.dataset.glInit) return;
+  // NiceGUI mounts page content reactively over a websocket after the initial
+  // page load, so the canvas may not exist in the DOM yet when this <script>
+  // (injected via ui.add_body_html) first runs — getElementById would return
+  // null and the whole animation would silently no-op. Poll for it instead of
+  // assuming it's already there.
+  function whenCanvasReady(callback, attemptsLeft) {
+    const canvas = document.getElementById('guardian-hero-canvas');
+    if (canvas) { callback(canvas); return; }
+    if (attemptsLeft <= 0) return;
+    setTimeout(() => whenCanvasReady(callback, attemptsLeft - 1), 100);
+  }
+
+  whenCanvasReady(initHero, 50);  // ~5s of polling before giving up
+
+  function initHero(canvas) {
+  if (canvas.dataset.glInit) return;
   canvas.dataset.glInit = '1';
   const ctx = canvas.getContext('2d');
   const dpr = window.devicePixelRatio || 1;
@@ -178,11 +192,13 @@ HERO_SCRIPT = """
 
   function resize() {
     const rect = canvas.parentElement.getBoundingClientRect();
-    width = canvas.width = rect.width * dpr;
-    height = canvas.height = rect.height * dpr;
+    width = canvas.width = Math.max(1, rect.width) * dpr;
+    height = canvas.height = Math.max(1, rect.height) * dpr;
   }
-  resize();
-  window.addEventListener('resize', resize);
+  // ResizeObserver fires once immediately on observe() with the real box size,
+  // which is what a synchronous getBoundingClientRect() call right after mount
+  // could not guarantee — this is what actually fixes the 300x150 fallback size.
+  new ResizeObserver(resize).observe(canvas.parentElement);
 
   const colors = ['#1baf7a', '#2a78d6', '#eb6834'];
   const threads = Array.from({length: 5}, (_, i) => ({
@@ -217,7 +233,7 @@ HERO_SCRIPT = """
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduceMotion) {
-    drawFrame();  // one static frame, no animation loop
+    requestAnimationFrame(drawFrame);  // wait one frame so ResizeObserver has fired
   } else {
     (function animate() {
       drawFrame();
@@ -225,6 +241,7 @@ HERO_SCRIPT = """
       requestAnimationFrame(animate);
     })();
   }
+  }  // end initHero
 })();
 </script>
 """
