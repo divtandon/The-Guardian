@@ -9,10 +9,19 @@ from typing import Any
 
 from nicegui import ui
 
+# same lightweight cross-package exception scan_test_page.py already documents:
+# audit.py and policy.py have zero mcp dependency (stdlib + pydantic only), so
+# this doesn't pull the heavy gateway SDK into the app image
+from theguardian.audit import AuditLogger, Decision
+from theguardian.policy import PolicyEngine
+from theguardian.scanner import scan
+
+from theguardian_app.company_data import COMPANIES
 from theguardian_app.db import fetch_activity, fetch_summary, get_connection
 from theguardian_app.ui.theme import (
     BORDER,
     DECISION_BADGE_SLOT,
+    DECISION_STATUS,
     SURFACE_1,
     TEXT_MUTED,
     TEXT_PRIMARY,
@@ -20,7 +29,10 @@ from theguardian_app.ui.theme import (
     explainer,
     page_header,
     stat_tile,
+    status_badge,
 )
+
+_ANALYSIS_AGENT_ID = "research-agent"
 
 _REFRESH_SECONDS = 2.0
 
@@ -47,6 +59,11 @@ def activity_page() -> None:
     apply_theme()
     page_header("/activity")
 
+    # zero mcp dependency (see the import comment above), so this is cheap to
+    # spin up per page load, matching the pattern get_connection() already uses
+    policy_engine = PolicyEngine()
+    audit_logger = AuditLogger()
+
     with ui.column().classes("max-w-6xl mx-auto px-6 py-8 gap-4 w-full"):
         ui.label("Activity").classes("text-2xl font-bold").style(f"color: {TEXT_PRIMARY};")
         ui.label("Every tool call The Guardian has proxied, most recent first.").style(
@@ -66,6 +83,31 @@ def activity_page() -> None:
             "a real attack side by side. Run `python demo/seed_sample_data.py` to "
             "regenerate it.",
         )
+
+        with (
+            ui.card()
+            .classes("w-full")
+            .style(f"background: {SURFACE_1}; border: 1px solid {BORDER}; box-shadow: none;")
+        ):
+            ui.label("Analyze a real company's public data").classes(
+                "text-sm font-semibold mb-1"
+            ).style(f"color: {TEXT_PRIMARY};")
+            ui.label(
+                "Pick a company below and run its real, public README through The "
+                "Guardian's actual policy engine and scanner, live. Search by typing, "
+                "or use the dropdown."
+            ).classes("text-xs mb-2").style(f"color: {TEXT_MUTED};")
+
+            with ui.row().classes("gap-2 items-end flex-wrap"):
+                company_select = ui.select(
+                    options=list(COMPANIES.keys()),
+                    value=next(iter(COMPANIES)),
+                    with_input=True,
+                    label="Company",
+                ).classes("w-72").props("outlined dense")
+                analyze_button = ui.button("Analyze").props("color=primary")
+
+            analysis_result = ui.column().classes("gap-1 mt-3")
 
         with ui.row().classes("gap-4 w-full"):
             total_value = stat_tile("Calls logged", "0")
@@ -96,22 +138,72 @@ def activity_page() -> None:
             block_value.text = f"{summary['block_rate']:.0%}"
             flag_value.text = f"{summary['flag_rate']:.0%}"
 
+        def run_analysis() -> None:
+            company = COMPANIES[company_select.value]
+            policy_decision = policy_engine.is_allowed(
+                _ANALYSIS_AGENT_ID,
+                "filesystem",
+                "fetch_document",
+                {"document_id": f"{company['repo']} {company['file']}"},
+            )
+
+            decision: Decision
+            if not policy_decision.allowed:
+                decision, risk_score, reason = "blocked", 0.0, policy_decision.reason
+            else:
+                scan_result = scan(company["text"])
+                if scan_result.action == "block":
+                    decision = "blocked"
+                elif scan_result.action == "flag":
+                    decision = "flagged"
+                else:
+                    decision = "allowed"
+                risk_score = scan_result.risk_score
+                reason = (
+                    f"response {scan_result.action}ged by scanner: "
+                    f"{', '.join(scan_result.matched_patterns)}"
+                    if scan_result.matched_patterns
+                    else "allowed"
+                )
+
+            audit_logger.log(
+                agent_id=_ANALYSIS_AGENT_ID,
+                server_name="filesystem",
+                tool_name="fetch_document",
+                params={"document_id": f"{company['repo']} {company['file']}"},
+                decision=decision,
+                risk_score=risk_score,
+                reason=reason,
+                latency_ms=1,
+            )
+
+            analysis_result.clear()
+            with analysis_result:
+                with ui.row().classes("items-center gap-2"):
+                    status_badge(DECISION_STATUS[decision], decision)
+                    ui.label(f"risk score: {risk_score:.2f}").style(f"color: {TEXT_MUTED};")
+                ui.label(reason).style(f"color: {TEXT_PRIMARY};")
+                with ui.row().classes("items-center gap-1"):
+                    ui.label("Source:").classes("text-xs").style(f"color: {TEXT_MUTED};")
+                    ui.link(
+                        f"{company['repo']} / {company['file']} ({company['license']})",
+                        company["url"],
+                        new_tab=True,
+                    ).classes("text-xs").style("color: #5b9de6;")
+
+            refresh()
+            ui.notify(f"Analyzed {company_select.value}: {decision}", type="positive")
+
+        analyze_button.on_click(run_analysis)
+
         refresh()
         ui.timer(_REFRESH_SECONDS, refresh)
 
         with ui.row().classes("gap-1 items-center flex-wrap mt-1"):
-            ui.label("Sample data sources:").classes("text-xs font-semibold").style(
+            ui.label("Default sample data sources:").classes("text-xs font-semibold").style(
                 f"color: {TEXT_MUTED};"
             )
-            for label, url in [
-                ("Microsoft/vscode (MIT)", "https://github.com/microsoft/vscode/blob/main/README.md"),
-                (
-                    "Stripe/stripe-python (MIT)",
-                    "https://github.com/stripe/stripe-python/blob/master/README.md",
-                ),
-                (
-                    "Meta/react (MIT)",
-                    "https://github.com/facebook/react/blob/main/CHANGELOG.md",
-                ),
-            ]:
-                ui.link(label, url, new_tab=True).classes("text-xs").style("color: #5b9de6;")
+            for name, info in COMPANIES.items():
+                ui.link(
+                    f"{name} ({info['license']})", info["url"], new_tab=True
+                ).classes("text-xs").style("color: #5b9de6;")
