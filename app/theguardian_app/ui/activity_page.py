@@ -17,6 +17,7 @@ from theguardian_app.ui.theme import (
     TEXT_MUTED,
     TEXT_PRIMARY,
     apply_theme,
+    explainer,
     page_header,
     stat_tile,
 )
@@ -52,6 +53,20 @@ def activity_page() -> None:
             f"color: {TEXT_MUTED};"
         )
 
+        explainer(
+            "What am I looking at?",
+            "Think of this as a security guard's logbook. Every time an AI agent tries to "
+            "use a tool — read a file, search the web, fetch a document — it gets written "
+            "down here, whether it was let through, blocked outright, or flagged as "
+            "suspicious. 'Calls logged' is the total number of attempts. 'Blocked' means "
+            "The Guardian said no. 'Flagged' means it was let through but marked for "
+            "someone to double-check. The sample data below mixes real, public, "
+            "open-source text (MIT-licensed READMEs/changelogs from Microsoft, Stripe, "
+            "and Meta) with a few staged attack attempts, so you can see a normal day and "
+            "a real attack side by side — run `python demo/seed_sample_data.py` to "
+            "regenerate it.",
+        )
+
         with ui.row().classes("gap-4 w-full"):
             total_value = stat_tile("Calls logged", "0")
             block_value = stat_tile("Blocked", "0%")
@@ -83,3 +98,20 @@ def activity_page() -> None:
 
         refresh()
         ui.timer(_REFRESH_SECONDS, refresh)
+
+        with ui.row().classes("gap-1 items-center flex-wrap mt-1"):
+            ui.label("Sample data sources:").classes("text-xs font-semibold").style(
+                f"color: {TEXT_MUTED};"
+            )
+            for label, url in [
+                ("Microsoft/vscode (MIT)", "https://github.com/microsoft/vscode/blob/main/README.md"),
+                (
+                    "Stripe/stripe-python (MIT)",
+                    "https://github.com/stripe/stripe-python/blob/master/README.md",
+                ),
+                (
+                    "Meta/react (MIT)",
+                    "https://github.com/facebook/react/blob/main/CHANGELOG.md",
+                ),
+            ]:
+                ui.link(label, url, new_tab=True).classes("text-xs").style("color: #5b9de6;")

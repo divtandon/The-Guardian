@@ -17,6 +17,7 @@ from theguardian_app.ui.theme import (
     TEXT_MUTED,
     TEXT_PRIMARY,
     apply_theme,
+    explainer,
     page_header,
 )
 
@@ -48,6 +49,16 @@ def alerts_page() -> None:
         ui.label("Alerts").classes("text-2xl font-bold").style(f"color: {TEXT_PRIMARY};")
         ui.label("Everything the gateway blocked or flagged, most recent first.").style(
             f"color: {TEXT_MUTED};"
+        )
+
+        explainer(
+            "What am I looking at?",
+            "This is the short list — only the moments The Guardian actually stepped in, "
+            "either refusing a request outright or flagging one as suspicious for a human "
+            "to review. An empty page here is good news: it means nothing dangerous has "
+            "happened. Each row explains why in plain English (e.g. 'this agent isn't on "
+            "the approved list' or 'this response tried to make the AI ignore its "
+            "instructions') instead of just an error code.",
         )
 
         with (

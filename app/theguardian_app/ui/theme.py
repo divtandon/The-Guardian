@@ -124,6 +124,26 @@ def status_badge(status: str, label: str) -> None:
         ui.label(label.upper()).classes("text-xs font-bold")
 
 
+def explainer(title: str, body: str) -> None:
+    """A plain-language 'what is this page and why does it matter' card. Every
+    dashboard page opens with one — the point of the dashboard is defeated if
+    only someone who already knows what 'prompt injection' means can use it."""
+    with (
+        ui.card()
+        .classes("w-full mb-2")
+        .style(
+            "background: rgba(42,120,214,0.08); "
+            "border: 1px solid rgba(42,120,214,0.35); box-shadow: none;"
+        ), ui.row().classes("items-start gap-3 flex-nowrap")
+    ):
+        ui.icon("lightbulb", size="22px").style("color: #5b9de6; margin-top: 2px; flex-shrink: 0;")
+        with ui.column().classes("gap-1"):
+            ui.label(title).classes("text-sm font-bold").style(f"color: {TEXT_PRIMARY};")
+            ui.label(body).classes("text-sm").style(
+                f"color: {TEXT_SECONDARY}; line-height: 1.6;"
+            )
+
+
 def stat_tile(label: str, value: str, sublabel: str = "") -> ui.label:
     """Returns the value label so callers can update `.text` on refresh."""
     with (

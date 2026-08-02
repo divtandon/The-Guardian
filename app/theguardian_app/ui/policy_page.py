@@ -22,6 +22,7 @@ from theguardian_app.ui.theme import (
     TEXT_MUTED,
     TEXT_PRIMARY,
     apply_theme,
+    explainer,
     page_header,
 )
 
@@ -39,6 +40,17 @@ def policy_page() -> None:
         ui.label("Policy").classes("text-2xl font-bold").style(f"color: {TEXT_PRIMARY};")
         ui.label("Deny-by-default: an agent/tool pair not listed here is blocked.").style(
             f"color: {TEXT_MUTED};"
+        )
+
+        explainer(
+            "What is a 'policy', and why does it matter?",
+            "A policy is a permission list — like a guest list at a locked door. It spells "
+            "out exactly which AI agent is allowed to use which tool, and under what "
+            "conditions (for example, 'this agent may only read files inside this one "
+            "folder'). If a request isn't explicitly on the list, The Guardian blocks it "
+            "automatically — that's called 'deny-by-default,' and it's the safest way to "
+            "run software you can't fully supervise. The form below lets you grant a new "
+            "permission without editing any config files by hand.",
         )
 
         with (
@@ -65,19 +77,28 @@ def policy_page() -> None:
                 f"color: {TEXT_PRIMARY};"
             )
             with ui.grid(columns=2).classes("gap-2 w-full"):
-                agent_input = ui.input("Agent ID").props("outlined dense")
-                server_input = ui.input("Server name").props("outlined dense")
+                agent_input = ui.input("Agent ID").props(
+                    'outlined dense hint="A name for the AI agent this rule applies to, '
+                    'e.g. \'research-agent\'"'
+                )
+                server_input = ui.input("Server name").props(
+                    'outlined dense hint="Which tool provider this covers, '
+                    'e.g. \'filesystem\' or \'web-search\'"'
+                )
                 allowed_tools_input = ui.input("Allowed tools (comma-separated)").props(
-                    "outlined dense"
+                    'outlined dense hint="Specific actions this agent may take, '
+                    'e.g. read_file, search"'
                 )
                 deny_tools_input = ui.input("Denied tools (comma-separated)").props(
-                    "outlined dense"
+                    'outlined dense hint="Actions explicitly forbidden even if otherwise '
+                    'allowed, e.g. delete_file"'
                 )
                 allowed_paths_input = ui.input("Allowed paths (comma-separated globs)").props(
-                    "outlined dense"
+                    'outlined dense hint="Restrict file access to specific folders, '
+                    'e.g. /data/public/**"'
                 )
                 rate_limit_input = ui.number("Max calls/minute", format="%d").props(
-                    "outlined dense"
+                    'outlined dense hint="Optional speed limit to prevent runaway usage"'
                 )
 
             def save() -> None:
