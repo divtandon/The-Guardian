@@ -322,6 +322,23 @@ HERO_SCRIPT = """
     lineWidth: (1.1 + Math.random() * 1.4) * dpr,
   }));
 
+  // particles riding each thread, evenly spaced along it, drifting forward over
+  // time and twinkling - this is what gives the starfield/particle-stream look
+  // rather than just plain smooth lines
+  const PARTICLES_PER_THREAD = 14;
+  threads.forEach((th) => {
+    th.particles = Array.from({length: PARTICLES_PER_THREAD}, (_, i) => ({
+      offset: i / PARTICLES_PER_THREAD,
+      twinklePhase: Math.random() * Math.PI * 2,
+      twinkleSpeed: 0.03 + Math.random() * 0.04,
+      baseRadius: (1.2 + Math.random() * 1.6) * dpr,
+    }));
+  });
+
+  function waveY(th, x) {
+    return height * th.yOffset + Math.sin(x * th.frequency + th.phase + t * th.speed) * th.amplitude;
+  }
+
   let t = 0;
   function drawFrame() {
     ctx.clearRect(0, 0, width, height);
@@ -330,14 +347,29 @@ HERO_SCRIPT = """
       ctx.shadowBlur = 12 * dpr;
       ctx.shadowColor = th.color;
       ctx.strokeStyle = th.color;
-      ctx.globalAlpha = 0.55;
+      ctx.globalAlpha = 0.45;
       ctx.lineWidth = th.lineWidth;
-      const baseY = height * th.yOffset;
       for (let x = 0; x <= width; x += 6 * dpr) {
-        const y = baseY + Math.sin(x * th.frequency + th.phase + t * th.speed) * th.amplitude;
+        const y = waveY(th, x);
         if (x === 0) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); }
       }
       ctx.stroke();
+
+      th.particles.forEach((p) => {
+        // drift the particle's position along the thread over time, wrapping
+        // around so the stream looks continuous rather than resetting visibly
+        const drift = (t * th.speed * 40) / width;
+        const x = ((p.offset + drift) % 1) * width;
+        const y = waveY(th, x);
+        const twinkle = 0.5 + 0.5 * Math.sin(t * p.twinkleSpeed + p.twinklePhase);
+        ctx.beginPath();
+        ctx.shadowBlur = 8 * dpr;
+        ctx.shadowColor = th.color;
+        ctx.fillStyle = th.color;
+        ctx.globalAlpha = 0.35 + 0.5 * twinkle;
+        ctx.arc(x, y, p.baseRadius * (0.6 + 0.6 * twinkle), 0, Math.PI * 2);
+        ctx.fill();
+      });
     });
     ctx.globalAlpha = 1;
   }
