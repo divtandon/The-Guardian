@@ -84,14 +84,14 @@ class PolicyEngine:
                 allowed=False, reason=f"tool '{tool}' not in allow-list for server '{server}'"
             )
 
+        # allowed_paths narrows path-taking tools (e.g. read_file); it has nothing
+        # to say about a call with no 'path' argument (e.g. fetch_document takes a
+        # document_id) — that's still governed by allowed_tools/deny_tools above.
         if server_policy.allowed_paths is not None:
             path = params.get("path")
-            if not isinstance(path, str):
-                return PolicyDecision(
-                    allowed=False,
-                    reason=f"tool '{tool}' on server '{server}' requires a 'path' parameter",
-                )
-            if not any(fnmatch(path, pattern) for pattern in server_policy.allowed_paths):
+            if isinstance(path, str) and not any(
+                fnmatch(path, pattern) for pattern in server_policy.allowed_paths
+            ):
                 return PolicyDecision(
                     allowed=False,
                     reason=f"path '{path}' is outside allowed_paths for server '{server}'",

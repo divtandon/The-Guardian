@@ -76,10 +76,13 @@ def test_wildcard_path_matching(
     assert decision.allowed is expected_allowed
 
 
-def test_read_file_missing_path_param_denied(engine: PolicyEngine) -> None:
+def test_allowed_paths_does_not_block_a_call_with_no_path_param(engine: PolicyEngine) -> None:
+    """allowed_paths narrows path-taking tools; a call with no 'path' argument at
+    all (e.g. a tool like fetch_document that takes a document_id instead) isn't
+    a path violation — it's simply not something allowed_paths has an opinion on.
+    Still governed by allowed_tools/deny_tools, just not by the path check."""
     decision = engine.is_allowed("research-agent", "filesystem", "read_file", {})
-    assert decision.allowed is False
-    assert "path" in decision.reason
+    assert decision.allowed is True
 
 
 def test_rate_limit_enforced(engine: PolicyEngine) -> None:
