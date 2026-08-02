@@ -20,6 +20,11 @@ def health() -> dict[str, str]:
 @ui.page("/")
 def home() -> None:
     apply_theme()
+    # NiceGUI's default page wrapper has its own padding/max-width, which is what
+    # clipped the hero (a fixed-width dark strip with blank space beside it,
+    # cutting off the first feature card). Strip it here rather than fight it
+    # with a vw/negative-margin "breakout" hack, which is what caused the bug.
+    ui.query(".nicegui-content").classes("p-0 gap-0")
     ui.html(HERO_HTML, sanitize=False)
     ui.add_body_html(HERO_SCRIPT)
 

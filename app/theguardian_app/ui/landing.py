@@ -15,10 +15,7 @@ HERO_HTML = f"""
 <div class="guardian-landing">
 <style>
 .guardian-landing {{
-    position: relative;
-    left: 50%;
-    width: 100vw;
-    margin-left: -50vw;
+    width: 100%;
     background: #0a0a0a;
     color: #ffffff;
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
