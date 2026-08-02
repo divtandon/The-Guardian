@@ -3,22 +3,31 @@
 plus a consistent header/nav used by every page. Without this, five pages built
 independently just look like five unrelated demos bolted together.
 
+Dark mode throughout — matching the landing page (`landing.py`) rather than
+having a light dashboard bolted onto a dark front door. Uses NiceGUI's native
+`ui.dark_mode()` so Quasar-native components (tables, inputs, cards) re-theme
+themselves consistently instead of being hand-patched one at a time; the hex
+values below are the same dark-surface steps documented as contrast-validated
+for both light and dark use.
+
 Text colors per status were computed from actual WCAG contrast ratios, not
 assumed — white text on the "warning" amber fails contrast badly (1.83:1), so
 that badge (like good/serious) uses dark text; only "critical" red clears the
-white-text threshold.
+white-text threshold. These hold regardless of page theme since badges are
+filled color chips, not text-on-surface.
 """
 
 from __future__ import annotations
 
 from nicegui import ui
 
-PAGE_PLANE = "#f9f9f7"
-SURFACE_1 = "#fcfcfb"
-TEXT_PRIMARY = "#0b0b0b"
-TEXT_SECONDARY = "#52514e"
+HEADER_BG = "#0a0a0a"  # exact match to landing.py's hero background
+PAGE_PLANE = "#0d0d0d"
+SURFACE_1 = "#1a1a19"
+TEXT_PRIMARY = "#ffffff"
+TEXT_SECONDARY = "#c3c2b7"
 TEXT_MUTED = "#898781"
-BORDER = "rgba(11, 11, 11, 0.10)"
+BORDER = "rgba(255, 255, 255, 0.10)"
 
 STATUS: dict[str, dict[str, str]] = {
     "good": {"bg": "#0ca30c", "text": "#0b0b0b", "icon": "check_circle"},
@@ -58,9 +67,18 @@ _NAV_ITEMS = [
 
 
 def apply_theme() -> None:
-    """Point NiceGUI's Quasar theme at the validated palette. Called once at
-    module level in main.py, before `ui.run_with(...)` — not per-page."""
-    ui.colors(primary="#2a78d6", positive="#0ca30c", negative="#d03b3b", warning="#fab219")
+    """Point NiceGUI's Quasar theme at the validated palette and enable dark
+    mode. Called once per page, first thing — cheap and idempotent, and it's
+    what actually re-themes native components (tables, inputs, cards)."""
+    ui.dark_mode(True)
+    ui.colors(
+        primary="#2a78d6",
+        positive="#0ca30c",
+        negative="#d03b3b",
+        warning="#fab219",
+        dark=PAGE_PLANE,
+        dark_page=PAGE_PLANE,
+    )
     ui.add_head_html(
         f"""
         <style>
@@ -78,7 +96,7 @@ def apply_theme() -> None:
 def page_header(active: str) -> None:
     """Dark header bar with the wordmark and nav, rendered at the top of every page."""
     with ui.header().classes("items-center justify-between px-6 py-2").style(
-        f"background: {TEXT_PRIMARY};"
+        f"background: {HEADER_BG};"
     ):
         ui.link("The Guardian", "/").classes("text-xl font-bold no-underline").style(
             "color: white;"
