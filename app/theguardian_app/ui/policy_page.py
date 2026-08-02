@@ -44,11 +44,11 @@ def policy_page() -> None:
 
         explainer(
             "What is a 'policy', and why does it matter?",
-            "A policy is a permission list — like a guest list at a locked door. It spells "
+            "A policy is a permission list, like a guest list at a locked door. It spells "
             "out exactly which AI agent is allowed to use which tool, and under what "
             "conditions (for example, 'this agent may only read files inside this one "
             "folder'). If a request isn't explicitly on the list, The Guardian blocks it "
-            "automatically — that's called 'deny-by-default,' and it's the safest way to "
+            "automatically. That's called 'deny-by-default,' and it's the safest way to "
             "run software you can't fully supervise. The form below lets you grant a new "
             "permission without editing any config files by hand.",
         )

@@ -199,7 +199,7 @@ HERO_HTML = f"""
       <div class="gl-eyebrow">MCP Security Gateway</div>
       <h1 class="gl-headline">Bridge the power of AI with the&nbsp;<span class="accent">safety</span> of control.</h1>
       <p class="gl-sub">
-        The Guardian sits between your agent and the tools it uses — enforcing
+        The Guardian sits between your agent and the tools it uses, enforcing
         policy, detecting hidden instructions, and giving you a full record of
         every call, before any of it reaches the agent.
       </p>
@@ -215,7 +215,7 @@ HERO_HTML = f"""
   <div class="gl-explain-inner">
     <h2>New here? Here's what this actually does.</h2>
     <p>
-      AI assistants are increasingly given real access — to your files, your inbox, your
+      AI assistants are increasingly given real access to your files, your inbox, your
       company's internal tools. That's powerful, but it also means a single hidden
       instruction inside a document or webpage could trick the assistant into leaking data
       or taking an action nobody approved. That's called a <strong>prompt injection
@@ -225,12 +225,12 @@ HERO_HTML = f"""
       <div class="gl-step">
         <div class="gl-step-num">1</div>
         <h3>The agent asks</h3>
-        <p>Your AI assistant tries to use a tool — read a file, browse the web, call an internal API.</p>
+        <p>Your AI assistant tries to use a tool: read a file, browse the web, call an internal API.</p>
       </div>
       <div class="gl-step">
         <div class="gl-step-num">2</div>
         <h3>The Guardian checks</h3>
-        <p>The request is checked against a permission list, and the response is scanned for hidden instructions — before any of it reaches the agent.</p>
+        <p>The request is checked against a permission list, and the response is scanned for hidden instructions before any of it reaches the agent.</p>
       </div>
       <div class="gl-step">
         <div class="gl-step-num">3</div>

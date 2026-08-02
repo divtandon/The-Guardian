@@ -53,7 +53,7 @@ def alerts_page() -> None:
 
         explainer(
             "What am I looking at?",
-            "This is the short list — only the moments The Guardian actually stepped in, "
+            "This is the short list: only the moments The Guardian actually stepped in, "
             "either refusing a request outright or flagging one as suspicious for a human "
             "to review. An empty page here is good news: it means nothing dangerous has "
             "happened. Each row explains why in plain English (e.g. 'this agent isn't on "

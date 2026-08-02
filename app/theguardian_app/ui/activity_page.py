@@ -56,14 +56,14 @@ def activity_page() -> None:
         explainer(
             "What am I looking at?",
             "Think of this as a security guard's logbook. Every time an AI agent tries to "
-            "use a tool — read a file, search the web, fetch a document — it gets written "
+            "use a tool (read a file, search the web, fetch a document), it gets written "
             "down here, whether it was let through, blocked outright, or flagged as "
             "suspicious. 'Calls logged' is the total number of attempts. 'Blocked' means "
             "The Guardian said no. 'Flagged' means it was let through but marked for "
             "someone to double-check. The sample data below mixes real, public, "
             "open-source text (MIT-licensed READMEs/changelogs from Microsoft, Stripe, "
             "and Meta) with a few staged attack attempts, so you can see a normal day and "
-            "a real attack side by side — run `python demo/seed_sample_data.py` to "
+            "a real attack side by side. Run `python demo/seed_sample_data.py` to "
             "regenerate it.",
         )
 
