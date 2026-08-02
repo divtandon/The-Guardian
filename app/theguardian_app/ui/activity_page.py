@@ -10,6 +10,16 @@ from typing import Any
 from nicegui import ui
 
 from theguardian_app.db import fetch_activity, fetch_summary, get_connection
+from theguardian_app.ui.theme import (
+    BORDER,
+    DECISION_BADGE_SLOT,
+    SURFACE_1,
+    TEXT_MUTED,
+    TEXT_PRIMARY,
+    apply_theme,
+    page_header,
+    stat_tile,
+)
 
 _REFRESH_SECONDS = 2.0
 
@@ -33,31 +43,43 @@ def _format_row(row: dict[str, Any]) -> dict[str, Any]:
 
 @ui.page("/activity")
 def activity_page() -> None:
-    ui.label("Activity").classes("text-2xl font-bold")
-    ui.label("Every tool call The Guardian has proxied, most recent first.").classes(
-        "text-gray-500"
-    )
+    apply_theme()
+    page_header("/activity")
 
-    with ui.row().classes("gap-6 my-4"):
-        total_label = ui.label().classes("text-lg")
-        block_rate_label = ui.label().classes("text-lg")
-        flag_rate_label = ui.label().classes("text-lg")
+    with ui.column().classes("max-w-6xl mx-auto px-6 py-8 gap-4 w-full"):
+        ui.label("Activity").classes("text-2xl font-bold").style(f"color: {TEXT_PRIMARY};")
+        ui.label("Every tool call The Guardian has proxied, most recent first.").style(
+            f"color: {TEXT_MUTED};"
+        )
 
-    table = ui.table(rows=[], columns=_COLUMNS, row_key="id", pagination=15).classes("w-full")
+        with ui.row().classes("gap-4 w-full"):
+            total_value = stat_tile("Calls logged", "0")
+            block_value = stat_tile("Blocked", "0%")
+            flag_value = stat_tile("Flagged", "0%")
 
-    def refresh() -> None:
-        conn = get_connection()
-        try:
-            rows = fetch_activity(conn, limit=200)
-            summary = fetch_summary(conn)
-        finally:
-            conn.close()
+        with (
+            ui.card()
+            .classes("w-full p-0")
+            .style(f"background: {SURFACE_1}; border: 1px solid {BORDER}; box-shadow: none;")
+        ):
+            table = ui.table(rows=[], columns=_COLUMNS, row_key="id", pagination=15).classes(
+                "w-full"
+            )
+            table.add_slot("body-cell-decision", DECISION_BADGE_SLOT)
 
-        table.rows = [_format_row(row) for row in rows]
-        table.update()
-        total_label.text = f"{summary['total_calls']} calls logged"
-        block_rate_label.text = f"{summary['block_rate']:.0%} blocked"
-        flag_rate_label.text = f"{summary['flag_rate']:.0%} flagged"
+        def refresh() -> None:
+            conn = get_connection()
+            try:
+                rows = fetch_activity(conn, limit=200)
+                summary = fetch_summary(conn)
+            finally:
+                conn.close()
 
-    refresh()
-    ui.timer(_REFRESH_SECONDS, refresh)
+            table.rows = [_format_row(row) for row in rows]
+            table.update()
+            total_value.text = str(summary["total_calls"])
+            block_value.text = f"{summary['block_rate']:.0%}"
+            flag_value.text = f"{summary['flag_rate']:.0%}"
+
+        refresh()
+        ui.timer(_REFRESH_SECONDS, refresh)

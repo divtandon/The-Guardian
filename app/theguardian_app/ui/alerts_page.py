@@ -10,6 +10,15 @@ from typing import Any
 from nicegui import ui
 
 from theguardian_app.db import fetch_alerts, get_connection
+from theguardian_app.ui.theme import (
+    BORDER,
+    DECISION_BADGE_SLOT,
+    SURFACE_1,
+    TEXT_MUTED,
+    TEXT_PRIMARY,
+    apply_theme,
+    page_header,
+)
 
 _REFRESH_SECONDS = 3.0
 
@@ -32,21 +41,33 @@ def _format_row(row: dict[str, Any]) -> dict[str, Any]:
 
 @ui.page("/alerts")
 def alerts_page() -> None:
-    ui.label("Alerts").classes("text-2xl font-bold")
-    ui.label("Everything the gateway blocked or flagged, most recent first.").classes(
-        "text-gray-500"
-    )
+    apply_theme()
+    page_header("/alerts")
 
-    table = ui.table(rows=[], columns=_COLUMNS, row_key="id", pagination=15).classes("w-full")
+    with ui.column().classes("max-w-6xl mx-auto px-6 py-8 gap-4 w-full"):
+        ui.label("Alerts").classes("text-2xl font-bold").style(f"color: {TEXT_PRIMARY};")
+        ui.label("Everything the gateway blocked or flagged, most recent first.").style(
+            f"color: {TEXT_MUTED};"
+        )
 
-    def refresh() -> None:
-        conn = get_connection()
-        try:
-            rows = fetch_alerts(conn, limit=200)
-        finally:
-            conn.close()
-        table.rows = [_format_row(row) for row in rows]
-        table.update()
+        with (
+            ui.card()
+            .classes("w-full p-0")
+            .style(f"background: {SURFACE_1}; border: 1px solid {BORDER}; box-shadow: none;")
+        ):
+            table = ui.table(rows=[], columns=_COLUMNS, row_key="id", pagination=15).classes(
+                "w-full"
+            )
+            table.add_slot("body-cell-decision", DECISION_BADGE_SLOT)
 
-    refresh()
-    ui.timer(_REFRESH_SECONDS, refresh)
+        def refresh() -> None:
+            conn = get_connection()
+            try:
+                rows = fetch_alerts(conn, limit=200)
+            finally:
+                conn.close()
+            table.rows = [_format_row(row) for row in rows]
+            table.update()
+
+        refresh()
+        ui.timer(_REFRESH_SECONDS, refresh)
