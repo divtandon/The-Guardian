@@ -28,6 +28,7 @@ from theguardian_app.ui.theme import (
     apply_theme,
     explainer,
     page_header,
+    show_row_detail,
     stat_tile,
     status_badge,
 )
@@ -50,6 +51,7 @@ _COLUMNS: list[dict[str, Any]] = [
 def _format_row(row: dict[str, Any]) -> dict[str, Any]:
     row = dict(row)
     local_time = datetime.datetime.fromtimestamp(row["timestamp"], tz=datetime.UTC).astimezone()
+    row["timestamp_full"] = local_time.strftime("%Y-%m-%d %H:%M:%S")
     row["timestamp"] = local_time.strftime("%H:%M:%S")
     return row
 
@@ -114,15 +116,20 @@ def activity_page() -> None:
             block_value = stat_tile("Blocked", "0%")
             flag_value = stat_tile("Flagged", "0%")
 
+        ui.label("Click any row to see the full decision receipt.").classes("text-xs").style(
+            f"color: {TEXT_MUTED};"
+        )
+
         with (
             ui.card()
             .classes("w-full p-0")
             .style(f"background: {SURFACE_1}; border: 1px solid {BORDER}; box-shadow: none;")
         ):
             table = ui.table(rows=[], columns=_COLUMNS, row_key="id", pagination=15).classes(
-                "w-full"
+                "w-full cursor-pointer"
             )
             table.add_slot("body-cell-decision", DECISION_BADGE_SLOT)
+            table.on("rowClick", lambda e: show_row_detail(e.args[1]))
 
         def refresh() -> None:
             conn = get_connection()
