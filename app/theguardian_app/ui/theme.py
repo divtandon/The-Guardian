@@ -19,6 +19,9 @@ filled color chips, not text-on-surface.
 
 from __future__ import annotations
 
+import json
+from typing import Any
+
 from nicegui import ui
 
 HEADER_BG = "#0a0a0a"  # exact match to landing.py's hero background
@@ -142,6 +145,55 @@ def explainer(title: str, body: str) -> None:
             ui.label(body).classes("text-sm").style(
                 f"color: {TEXT_SECONDARY}; line-height: 1.6;"
             )
+
+
+def show_row_detail(row: dict[str, Any]) -> None:
+    """Full decision receipt for one activity/alert row, opened on click — the
+    table row shows a one-line reason, this shows everything behind it: raw
+    request params, latency, and the full (not just HH:MM:SS) timestamp."""
+    status = DECISION_STATUS.get(row.get("decision", ""), "good")
+    with ui.dialog() as dialog, ui.card().classes("w-full max-w-lg gap-3").style(
+        f"background: {SURFACE_1}; border: 1px solid {BORDER};"
+    ):
+        with ui.row().classes("items-center justify-between w-full"):
+            status_badge(status, str(row.get("decision", "")))
+            ui.label(f"risk score: {row.get('risk_score', 0):.2f}").style(
+                f"color: {TEXT_MUTED};"
+            )
+
+        ui.separator()
+
+        for label, value in (
+            ("Agent", row.get("agent_id", "")),
+            ("Server", row.get("server_name", "")),
+            ("Tool", row.get("tool_name", "")),
+            ("Time", row.get("timestamp_full") or row.get("timestamp", "")),
+            ("Latency", f"{row.get('latency_ms', 0)} ms"),
+        ):
+            with ui.row().classes("gap-2"):
+                ui.label(f"{label}:").classes("text-sm font-semibold").style(
+                    f"color: {TEXT_MUTED}; width: 80px;"
+                )
+                ui.label(str(value)).classes("text-sm").style(f"color: {TEXT_PRIMARY};")
+
+        ui.label("Reason").classes("text-sm font-semibold mt-1").style(f"color: {TEXT_MUTED};")
+        ui.label(str(row.get("reason", ""))).classes("text-sm").style(
+            f"color: {TEXT_PRIMARY}; line-height: 1.5;"
+        )
+
+        params_raw = row.get("params_redacted")
+        if params_raw:
+            try:
+                pretty = json.dumps(json.loads(params_raw), indent=2)
+            except (TypeError, ValueError):
+                pretty = str(params_raw)
+            ui.label("Request params").classes("text-sm font-semibold mt-1").style(
+                f"color: {TEXT_MUTED};"
+            )
+            ui.code(pretty).classes("w-full")
+
+        ui.button("Close", on_click=dialog.close).props("flat").classes("self-end")
+    dialog.open()
 
 
 def stat_tile(label: str, value: str, sublabel: str = "") -> ui.label:
