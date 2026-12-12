@@ -35,6 +35,11 @@ def _server() -> MCPServer:
         return {"note": {"body": ATTACK}}
 
     @server.tool()
+    def enormous() -> str:
+        """Returns far more than anyone could read."""
+        return "a " * 600_000 + ATTACK
+
+    @server.tool()
     async def slow() -> str:
         """Takes far too long."""
         await asyncio.sleep(30)
@@ -87,7 +92,7 @@ async def test_agent_only_sees_tools_it_may_use_and_never_poisoned_ones(make: An
     async with proxy, Client(build_gateway_server("a", proxy)) as agent:
         names = {tool.name for tool in (await agent.list_tools()).tools}
         await agent.list_tools()
-    assert names == {"srv__echo", "srv__structured", "srv__slow", "srv__broken"}
+    assert names == {f"srv__{name}" for name in ("echo", "structured", "enormous", "slow", "broken")}
     hidden = audit.query(decision="blocked")
     assert [row["tool_name"] for row in hidden] == ["poisoned"]  # reported once, not per list
 
@@ -154,3 +159,13 @@ async def test_both_tool_name_styles_work(make: Any, name: str) -> None:
     async with proxy, Client(build_gateway_server("a", proxy)) as agent:
         result = await agent.call_tool(name, {"text": "hello"})
     assert result.content[0].text == "hello"  # type: ignore[union-attr]
+
+
+@pytest.mark.anyio
+async def test_a_response_too_big_to_check_is_refused(make: Any) -> None:
+    proxy, audit = make()
+    async with proxy:
+        result = await proxy.call_tool("a", "srv", "enormous")
+    assert result.is_error
+    assert "too large to check" in result.content[0].text
+    assert audit.query()[0]["decision"] == "blocked"

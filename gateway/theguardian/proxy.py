@@ -25,6 +25,9 @@ from theguardian.secrets import find_secret, strings_in
 logger = logging.getLogger("theguardian.proxy")
 
 DEFAULT_TIMEOUT_SECONDS = 60.0
+# more than any model can read at once. Anything longer is refused rather than cut short:
+# scanning only the start would tell an attacker exactly where to hide
+MAX_RESPONSE_CHARS = 1_000_000
 
 FLAG_NOTICE = (
     "[The Guardian] The tool response above looks like it may contain instructions aimed at "
@@ -216,7 +219,14 @@ class GatewayProxy:
             call.log("allowed", f"allowed, but the tool failed: {type(error).__name__}")
             return _refusal("The tool failed. Details are in the gateway's log.")
 
-        scanned = scan(_extract_text(result))
+        text = _extract_text(result)
+        if len(text) > MAX_RESPONSE_CHARS:
+            reason = f"response too large to check ({len(text):,} characters)"
+            call.log("blocked", reason)
+            return _refusal(f"blocked: {reason}. Ask for a smaller part of it.")
+
+        # in a thread, so one long response doesn't hold up every other agent
+        scanned = await asyncio.to_thread(scan, text)
         patterns = ", ".join(scanned.matched_patterns)
         if scanned.action == "block":
             reason = f"response blocked by scanner: {patterns}"
