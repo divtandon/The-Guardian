@@ -2,20 +2,64 @@
 
 from __future__ import annotations
 
+import logging
 import os
+import tempfile
+import threading
 import time
-from collections import defaultdict
+from collections import defaultdict, deque
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
 
 import yaml
+from pydantic import ValidationError
 
 from theguardian.models import PolicyConfig, PolicyDecision
 
 DEFAULT_POLICY_PATH = Path(
     os.environ.get("GUARDIAN_POLICY_PATH", str(Path(__file__).parent / "config" / "policy.yaml"))
 )
+
+
+logger = logging.getLogger("theguardian.policy")
+
+
+class PolicyError(ValueError):
+    """policy.yaml is missing, isn't valid YAML, or doesn't match the schema."""
+
+
+def read_policy(path: str | Path) -> PolicyConfig:
+    """Parse and validate a policy file, with an error a person can act on."""
+    path = Path(path)
+    try:
+        raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        return PolicyConfig.model_validate(raw)
+    except OSError as error:
+        raise PolicyError(f"can't read {path}: {error.strerror}") from error
+    except yaml.YAMLError as error:
+        raise PolicyError(f"{path} is not valid YAML: {error}") from error
+    except ValidationError as error:
+        details = "; ".join(
+            f"{'.'.join(str(part) for part in issue['loc'])}: {issue['msg']}"
+            for issue in error.errors()
+        )
+        raise PolicyError(f"{path} is not a valid policy: {details}") from error
+
+
+def write_policy(path: str | Path, config: PolicyConfig) -> None:
+    """Replace the policy file in one step, so a reader never sees half of it."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = yaml.safe_dump(config.model_dump(exclude_none=True), sort_keys=False)
+    descriptor, temporary = tempfile.mkstemp(dir=path.parent, prefix=".policy-", suffix=".tmp")
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as file:
+            file.write(text)
+        os.replace(temporary, path)
+    except OSError:
+        Path(temporary).unlink(missing_ok=True)
+        raise
 
 
 def normalize_path(path: str) -> str | None:
@@ -89,26 +133,41 @@ class PolicyEngine:
 
     def __init__(self, policy_path: str | Path = DEFAULT_POLICY_PATH) -> None:
         self._path = Path(policy_path)
-        self._config = self._load()
-        self._mtime = self._path.stat().st_mtime
-        self._call_history: dict[tuple[str, str], list[float]] = defaultdict(list)
+        self._config = read_policy(self._path)
+        self._version = self._file_version()
+        self._call_history: dict[tuple[str, str], deque[float]] = defaultdict(deque)
+        self._lock = threading.Lock()
+        self.last_error: str | None = None
+
+    @property
+    def config(self) -> PolicyConfig:
+        self._maybe_reload()
+        return self._config
+
+    def _file_version(self) -> tuple[int, int] | None:
+        try:
+            stat = self._path.stat()
+        except OSError:
+            return None
+        return (stat.st_mtime_ns, stat.st_size)
 
     def reload(self) -> None:
-        """Re-read policy.yaml from disk, picking up edits without a restart."""
-        self._config = self._load()
-        self._mtime = self._path.stat().st_mtime
+        """Re-read policy.yaml from disk, picking up edits without a restart.
+
+        A broken edit must not take the gateway down or open it up, so the last good
+        policy stays in force and the problem is reported in `last_error`.
+        """
+        self._version = self._file_version()
+        try:
+            self._config = read_policy(self._path)
+            self.last_error = None
+        except PolicyError as error:
+            self.last_error = str(error)
+            logger.error("keeping the previous policy: %s", error)
 
     def _maybe_reload(self) -> None:
-        try:
-            current_mtime = self._path.stat().st_mtime
-        except OSError:
-            return
-        if current_mtime != self._mtime:
+        if self._file_version() != self._version:
             self.reload()
-
-    def _load(self) -> PolicyConfig:
-        raw = yaml.safe_load(self._path.read_text()) or {}
-        return PolicyConfig.model_validate(raw)
 
     def is_allowed(
         self,
@@ -124,7 +183,7 @@ class PolicyEngine:
         if agent_policy is None:
             return PolicyDecision(
                 allowed=False,
-                reason=f"agent '{agent_id}' has no policy entry (default: {self._config.default_policy})",
+                reason=f"agent '{agent_id}' has no policy entry (default: deny)",
             )
 
         server_policy = next(
@@ -171,12 +230,11 @@ class PolicyEngine:
 
     def _check_rate_limit(self, agent_id: str, server: str, limit: int) -> bool:
         now = time.monotonic()
-        key = (agent_id, server)
-        history = self._call_history[key]
-        cutoff = now - 60
-        while history and history[0] < cutoff:
-            history.pop(0)
-        if len(history) >= limit:
-            return False
-        history.append(now)
-        return True
+        with self._lock:
+            history = self._call_history[agent_id, server]
+            while history and history[0] < now - 60:
+                history.popleft()
+            if len(history) >= limit:
+                return False
+            history.append(now)
+            return True
