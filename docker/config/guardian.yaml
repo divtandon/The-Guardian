@@ -1,0 +1,11 @@
+# Used by docker-compose.yml. The server below is a stand-in with made-up files, so you
+# can watch the gateway work before connecting anything real. Replace it with your own:
+#
+#   tickets:
+#     url: https://mcp.example.com/mcp
+#     headers:
+#       Authorization: "Bearer ${TICKETS_TOKEN}"
+servers:
+  filesystem:
+    command: python
+    args: ["/demo/mock_downstream_server.py"]

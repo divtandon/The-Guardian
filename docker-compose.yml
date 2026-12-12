@@ -1,34 +1,34 @@
+# The gateway and the dashboard together, against a stand-in MCP server.
+# See docs/deploy.md for the steps, and for connecting your own servers.
 services:
   gateway:
     build:
       context: .
       dockerfile: gateway/Dockerfile
     ports:
-      - "8765:8765"
+      - "127.0.0.1:8765:8765"
     volumes:
       - guardian-data:/data
-      # bind-mounted (not the guardian-data volume) so the host's actual
-      # policy.yaml is what both containers read/write — that's what makes a
-      # dashboard edit visible to the gateway without rebuilding either image
-      - ./gateway/theguardian/config:/config
+      # the dashboard edits policy.yaml here, and the gateway notices on the next call
+      - ./docker/config:/config
+      - ./demo:/demo:ro
     environment:
-      - GUARDIAN_DB_PATH=/data/audit.db
-      - GUARDIAN_POLICY_PATH=/config/policy.yaml
+      GUARDIAN_AUDIT_KEY: ${GUARDIAN_AUDIT_KEY:-}
+    restart: unless-stopped
 
   app:
     build:
       context: .
       dockerfile: app/Dockerfile
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - guardian-data:/data
-      - ./gateway/theguardian/config:/config
+      - ./docker/config:/config
     environment:
-      - GUARDIAN_DB_PATH=/data/audit.db
-      - GUARDIAN_POLICY_PATH=/config/policy.yaml
-    depends_on:
-      - gateway
+      GUARDIAN_ADMIN_TOKEN: ${GUARDIAN_ADMIN_TOKEN:?set it to a long random password for the dashboard}
+      GUARDIAN_AUDIT_KEY: ${GUARDIAN_AUDIT_KEY:-}
+    restart: unless-stopped
 
 volumes:
   guardian-data:

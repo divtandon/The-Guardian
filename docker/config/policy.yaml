@@ -1,0 +1,8 @@
+agents:
+  research-agent:
+    allowed_servers:
+      - name: filesystem
+        allowed_tools: [read_file, fetch_document]
+        allowed_paths: ["/data/public/**"]
+        max_calls_per_minute: 20
+default_policy: deny
