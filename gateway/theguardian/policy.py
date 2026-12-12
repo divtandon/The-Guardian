@@ -15,7 +15,7 @@ from typing import Any
 import yaml
 from pydantic import ValidationError
 
-from theguardian.models import PolicyConfig, PolicyDecision
+from theguardian.models import PolicyConfig, PolicyDecision, ServerPolicy
 
 DEFAULT_POLICY_PATH = Path(
     os.environ.get("GUARDIAN_POLICY_PATH", str(Path(__file__).parent / "config" / "policy.yaml"))
@@ -169,6 +169,38 @@ class PolicyEngine:
         if self._file_version() != self._version:
             self.reload()
 
+    def _server_policy(self, agent_id: str, server: str) -> ServerPolicy | PolicyDecision:
+        """The rules for one agent on one server, or the refusal if there are none."""
+        agent_policy = self.config.agents.get(agent_id)
+        if agent_policy is None:
+            return PolicyDecision(
+                allowed=False, reason=f"agent '{agent_id}' has no policy entry (default: deny)"
+            )
+        for server_policy in agent_policy.allowed_servers:
+            if server_policy.name == server:
+                return server_policy
+        return PolicyDecision(
+            allowed=False, reason=f"server '{server}' not allowed for agent '{agent_id}'"
+        )
+
+    def server_is_allowed(self, agent_id: str, server: str) -> bool:
+        return isinstance(self._server_policy(agent_id, server), ServerPolicy)
+
+    def tool_is_allowed(self, agent_id: str, server: str, tool: str) -> PolicyDecision:
+        """Whether the agent may use this tool at all, before looking at any arguments."""
+        rules = self._server_policy(agent_id, server)
+        if isinstance(rules, PolicyDecision):
+            return rules
+        if tool in rules.deny_tools:
+            return PolicyDecision(
+                allowed=False, reason=f"tool '{tool}' explicitly denied on server '{server}'"
+            )
+        if rules.allowed_tools and tool not in rules.allowed_tools:
+            return PolicyDecision(
+                allowed=False, reason=f"tool '{tool}' not in allow-list for server '{server}'"
+            )
+        return PolicyDecision(allowed=True, reason="allowed")
+
     def is_allowed(
         self,
         agent_id: str,
@@ -176,33 +208,13 @@ class PolicyEngine:
         tool: str,
         params: dict[str, Any] | None = None,
     ) -> PolicyDecision:
-        self._maybe_reload()
         params = params or {}
-
-        agent_policy = self._config.agents.get(agent_id)
-        if agent_policy is None:
-            return PolicyDecision(
-                allowed=False,
-                reason=f"agent '{agent_id}' has no policy entry (default: deny)",
-            )
-
-        server_policy = next(
-            (s for s in agent_policy.allowed_servers if s.name == server), None
-        )
-        if server_policy is None:
-            return PolicyDecision(
-                allowed=False, reason=f"server '{server}' not allowed for agent '{agent_id}'"
-            )
-
-        if tool in server_policy.deny_tools:
-            return PolicyDecision(
-                allowed=False, reason=f"tool '{tool}' explicitly denied on server '{server}'"
-            )
-
-        if server_policy.allowed_tools and tool not in server_policy.allowed_tools:
-            return PolicyDecision(
-                allowed=False, reason=f"tool '{tool}' not in allow-list for server '{server}'"
-            )
+        server_policy = self._server_policy(agent_id, server)
+        if isinstance(server_policy, PolicyDecision):
+            return server_policy
+        tool_decision = self.tool_is_allowed(agent_id, server, tool)
+        if not tool_decision.allowed:
+            return tool_decision
 
         # allowed_paths narrows path-taking tools (e.g. read_file); it has nothing
         # to say about a call with no path-like argument (e.g. fetch_document takes a

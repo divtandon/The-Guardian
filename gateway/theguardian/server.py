@@ -1,9 +1,10 @@
 """The MCP server an agent connects to. Every tools/call request is routed through
 `GatewayProxy`, so policy is evaluated before anything is forwarded downstream.
 
-Tool names exposed to the agent are qualified as "<downstream-server>.<tool>" so a
+Tool names exposed to the agent are qualified as "<downstream-server>__<tool>" so a
 `tools/call` carries enough information for the proxy to know which policy to check
-and which downstream connection to use.
+and which downstream connection to use. The separator is two underscores because major
+model APIs only accept letters, digits, "_" and "-" in tool names.
 """
 
 from __future__ import annotations
@@ -14,6 +15,8 @@ from mcp.server.lowlevel.server import ServerRequestContext
 
 from theguardian.proxy import GatewayProxy
 
+SEPARATOR = "__"
+
 
 def build_gateway_server(agent_id: str, proxy: GatewayProxy) -> Server[None]:
     """Build the gateway's MCP server, scoped to a single agent identity."""
@@ -22,18 +25,19 @@ def build_gateway_server(agent_id: str, proxy: GatewayProxy) -> Server[None]:
         ctx: ServerRequestContext[None],
         params: types.PaginatedRequestParams | None,
     ) -> types.ListToolsResult:
-        tools: list[types.Tool] = []
-        for server_name, client in proxy.downstream.items():
-            downstream_tools = await client.list_tools()
-            for tool in downstream_tools.tools:
-                tools.append(tool.model_copy(update={"name": f"{server_name}.{tool.name}"}))
+        tools = [
+            tool.model_copy(update={"name": f"{server_name}{SEPARATOR}{tool.name}"})
+            for server_name, tool in await proxy.list_tools(agent_id)
+        ]
         return types.ListToolsResult(tools=tools)
 
     async def on_call_tool(
         ctx: ServerRequestContext[None],
         params: types.CallToolRequestParams,
     ) -> types.CallToolResult:
-        server_name, sep, tool_name = params.name.partition(".")
+        server_name, sep, tool_name = params.name.partition(SEPARATOR)
+        if not sep:  # the dotted form that version 0.1 advertised
+            server_name, sep, tool_name = params.name.partition(".")
         if not sep:
             return types.CallToolResult(
                 content=[
@@ -41,7 +45,7 @@ def build_gateway_server(agent_id: str, proxy: GatewayProxy) -> Server[None]:
                         type="text",
                         text=(
                             f"malformed tool name '{params.name}', "
-                            "expected '<server>.<tool>'"
+                            f"expected '<server>{SEPARATOR}<tool>'"
                         ),
                     )
                 ],
