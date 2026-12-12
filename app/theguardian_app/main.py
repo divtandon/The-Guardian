@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from theguardian_app import __version__, access, db
@@ -115,3 +115,13 @@ def old_alerts_page() -> RedirectResponse:
 
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+@app.exception_handler(404)
+async def not_found(request: Request, error: Exception) -> Response:
+    """Programs get JSON and people get a page."""
+    if request.url.path.startswith(("/api/", "/static/")):
+        return JSONResponse({"detail": getattr(error, "detail", "Not Found")}, 404)
+    page = FileResponse(STATIC / "pages" / "missing.html", media_type="text/html")
+    page.status_code = 404
+    return page
