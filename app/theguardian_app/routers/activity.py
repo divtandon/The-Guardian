@@ -12,8 +12,16 @@ from typing import Any
 
 from fastapi import APIRouter, Query
 from fastapi.responses import StreamingResponse
+from theguardian.audit import AuditLogger
 
-from theguardian_app.db import fetch_activity, fetch_summary, get_connection
+from theguardian_app import db
+from theguardian_app.db import (
+    fetch_activity,
+    fetch_agents,
+    fetch_overview,
+    fetch_summary,
+    get_connection,
+)
 
 router = APIRouter(prefix="/api/activity", tags=["activity"])
 
@@ -23,14 +31,15 @@ _POLL_INTERVAL_SECONDS = 1.0
 @router.get("")
 def list_activity(
     agent_id: str | None = None,
-    decision: str | None = Query(default=None, pattern="^(allowed|blocked|flagged)$"),
+    decision: str | None = Query(default=None, pattern="^(allowed|blocked|flagged|stopped)$"),
+    search: str | None = Query(default=None, max_length=200),
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
 ) -> dict[str, Any]:
     conn = get_connection()
     try:
         rows = fetch_activity(
-            conn, agent_id=agent_id, decision=decision, limit=limit, offset=offset
+            conn, agent_id=agent_id, decision=decision, search=search, limit=limit, offset=offset
         )
     finally:
         conn.close()
@@ -44,6 +53,35 @@ def activity_summary() -> dict[str, Any]:
         return fetch_summary(conn)
     finally:
         conn.close()
+
+
+@router.get("/overview")
+def activity_overview(hours: int = Query(default=24, ge=1, le=24 * 30)) -> dict[str, Any]:
+    conn = get_connection()
+    try:
+        return fetch_overview(conn, hours=hours)
+    finally:
+        conn.close()
+
+
+@router.get("/agents")
+def activity_agents() -> dict[str, Any]:
+    conn = get_connection()
+    try:
+        return {"items": fetch_agents(conn)}
+    finally:
+        conn.close()
+
+
+@router.get("/verify")
+def verify_log() -> dict[str, Any]:
+    """Recompute the hash chain, so an edited or trimmed log is noticed."""
+    log = AuditLogger(db.DEFAULT_DB_PATH)
+    try:
+        check = log.verify()
+    finally:
+        log.close()
+    return {"ok": check.ok, "entries": check.entries, "broken_at": check.broken_at}
 
 
 @router.get("/stream")

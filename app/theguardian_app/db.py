@@ -1,16 +1,16 @@
-"""Read-side SQLite access to the audit log `gateway/theguardian/audit.py` writes.
+"""Read-side SQLite access to the audit log that the gateway writes.
 
-Deliberately independent of the `gateway` package (no import of `theguardian.audit`)
-so the two services stay decoupled the way `docker-compose.yml` deploys them — the
-app only needs to know the file path and the shape of one table, not the gateway's
-code. Queries here favor real SQL aggregation (GROUP BY / COUNT / AVG) over pulling
-every row into Python and summing in a loop.
+Nothing here writes to the log. Queries use SQL aggregation (GROUP BY, COUNT) rather
+than pulling every row into Python and adding them up.
 """
 
 from __future__ import annotations
 
+import json
 import os
+import re
 import sqlite3
+import time
 from pathlib import Path
 from typing import Any
 
@@ -41,11 +41,20 @@ def _table_exists(conn: sqlite3.Connection) -> bool:
     return row is not None
 
 
+def _readable(row: sqlite3.Row) -> dict[str, Any]:
+    """A row with its JSON columns decoded. Logs from version 0.1 have no findings."""
+    entry = dict(row)
+    entry["params"] = json.loads(entry["params_redacted"])
+    entry["findings"] = json.loads(entry.get("findings") or "[]")
+    return entry
+
+
 def fetch_activity(
     conn: sqlite3.Connection,
     *,
     agent_id: str | None = None,
     decision: str | None = None,
+    search: str | None = None,
     limit: int = 100,
     offset: int = 0,
 ) -> list[dict[str, Any]]:
@@ -56,19 +65,27 @@ def fetch_activity(
 
     clauses: list[str] = []
     params: list[Any] = []
-    if agent_id is not None:
+    if agent_id:
         clauses.append("agent_id = ?")
         params.append(agent_id)
-    if decision is not None:
+    if decision == "stopped":
+        clauses.append("decision IN ('blocked', 'flagged')")
+    elif decision:
         clauses.append("decision = ?")
         params.append(decision)
+    if search:
+        pattern = "%" + re.sub(r"([\\%_])", r"\\\1", search) + "%"
+        columns = ("agent_id", "server_name", "tool_name", "reason", "params_redacted")
+        matches = " OR ".join(column + r" LIKE ? ESCAPE '\'" for column in columns)
+        clauses.append(f"({matches})")
+        params += [pattern] * len(columns)
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
 
     rows = conn.execute(
-        f"SELECT * FROM audit_log {where} ORDER BY timestamp DESC LIMIT ? OFFSET ?",
+        f"SELECT * FROM audit_log {where} ORDER BY timestamp DESC, id DESC LIMIT ? OFFSET ?",
         (*params, limit, offset),
     ).fetchall()
-    return [dict(row) for row in rows]
+    return [_readable(row) for row in rows]
 
 
 def fetch_alerts(
@@ -87,7 +104,7 @@ def fetch_alerts(
         " ORDER BY timestamp DESC LIMIT ?",
         (min_risk_score, limit),
     ).fetchall()
-    return [dict(row) for row in rows]
+    return [_readable(row) for row in rows]
 
 
 def fetch_summary(conn: sqlite3.Connection) -> dict[str, Any]:
@@ -119,3 +136,62 @@ def fetch_summary(conn: sqlite3.Connection) -> dict[str, Any]:
         "flag_rate": round(flagged / total_calls, 4),
         "top_denied_tools": [dict(row) for row in top_denied],
     }
+
+
+def fetch_overview(
+    conn: sqlite3.Connection, *, hours: int = 24, buckets: int = 24, now: float | None = None
+) -> dict[str, Any]:
+    """Everything the overview page shows for a recent window, aggregated by SQLite."""
+    end = time.time() if now is None else now
+    start = end - hours * 3600
+    width = hours * 3600 / buckets
+    timeline = [
+        {"start": start + width * index, "allowed": 0, "flagged": 0, "blocked": 0}
+        for index in range(buckets)
+    ]
+    empty: dict[str, Any] = {
+        "hours": hours,
+        "totals": {"allowed": 0, "flagged": 0, "blocked": 0},
+        "timeline": timeline,
+        "agents": [],
+        "refused_tools": [],
+    }
+    if not _table_exists(conn):
+        return empty
+
+    window = (start, end)
+    for row in conn.execute(
+        "SELECT CAST((timestamp - ?) / ? AS INTEGER) AS bucket, decision, COUNT(*) AS calls"
+        " FROM audit_log WHERE timestamp >= ? AND timestamp <= ? GROUP BY bucket, decision",
+        (start, width, *window),
+    ):
+        timeline[min(row["bucket"], buckets - 1)][row["decision"]] += row["calls"]
+        empty["totals"][row["decision"]] += row["calls"]
+
+    empty["agents"] = [
+        dict(row)
+        for row in conn.execute(
+            "SELECT agent_id, COUNT(*) AS calls, SUM(decision = 'blocked') AS blocked,"
+            " SUM(decision = 'flagged') AS flagged, MAX(timestamp) AS last_seen"
+            " FROM audit_log WHERE timestamp >= ? AND timestamp <= ?"
+            " GROUP BY agent_id ORDER BY blocked DESC, calls DESC LIMIT 8",
+            window,
+        )
+    ]
+    empty["refused_tools"] = [
+        dict(row)
+        for row in conn.execute(
+            "SELECT server_name, tool_name, COUNT(*) AS blocked FROM audit_log"
+            " WHERE decision = 'blocked' AND timestamp >= ? AND timestamp <= ?"
+            " GROUP BY server_name, tool_name ORDER BY blocked DESC, tool_name LIMIT 6",
+            window,
+        )
+    ]
+    return empty
+
+
+def fetch_agents(conn: sqlite3.Connection) -> list[str]:
+    if not _table_exists(conn):
+        return []
+    rows = conn.execute("SELECT DISTINCT agent_id FROM audit_log ORDER BY agent_id")
+    return [row["agent_id"] for row in rows]
