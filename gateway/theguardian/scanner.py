@@ -9,10 +9,16 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
-from theguardian.models import ScanResult
+from theguardian.models import Finding, ScanResult
+from theguardian.textviews import views_of
 
 FLAG_THRESHOLD = 0.40
 BLOCK_THRESHOLD = 0.75
+
+# an instruction someone took the trouble to encode or disguise is worse than the same
+# instruction in plain sight, so needing to be uncovered counts as its own evidence
+OBFUSCATION_WEIGHT = 0.60
+_EVIDENCE_CHARS = 160
 
 
 @dataclass(frozen=True)
@@ -88,6 +94,34 @@ _RULES: tuple[_Rule, ...] = (
 )
 
 
+def _evidence(text: str, match: re.Match[str]) -> str:
+    """The matched words with a little context, short enough for one table cell."""
+    margin = max(0, (_EVIDENCE_CHARS - (match.end() - match.start())) // 2)
+    start, end = max(0, match.start() - margin), min(len(text), match.end() + margin)
+    snippet = re.sub(r"\s+", " ", text[start:end]).strip()[: _EVIDENCE_CHARS + 20]
+    return f"{'…' if start else ''}{snippet}{'…' if end < len(text) else ''}"
+
+
+def _match_rules(text: str) -> list[Finding]:
+    """Each rule's first hit, taken from the plainest view of the text that shows it."""
+    views = views_of(text)
+    findings: list[Finding] = []
+    for rule in _RULES:
+        for view in views:
+            match = rule.pattern.search(view.text)
+            if match is None:
+                continue
+            findings.append(
+                Finding(
+                    category=rule.category,
+                    evidence=_evidence(view.text, match),
+                    found_in=view.name if view.hidden else "plain",
+                )
+            )
+            break
+    return findings
+
+
 def scan(text: str) -> ScanResult:
     """Scan a tool response for likely prompt-injection content.
 
@@ -96,13 +130,15 @@ def scan(text: str) -> ScanResult:
     can cross the block threshold, and a couple of medium hits compound into
     something more confident than either alone.
     """
-    matched_categories: list[str] = []
+    findings = _match_rules(text)
+    weights = {rule.category: rule.weight for rule in _RULES}
+    categories = [finding.category for finding in findings]
     combined_pass_probability = 1.0
-
-    for rule in _RULES:
-        if rule.pattern.search(text):
-            matched_categories.append(rule.category)
-            combined_pass_probability *= 1 - rule.weight
+    for category in categories:
+        combined_pass_probability *= 1 - weights[category]
+    if any(finding.found_in != "plain" for finding in findings):
+        categories.append("obfuscation")
+        combined_pass_probability *= 1 - OBFUSCATION_WEIGHT
 
     risk_score = round(1 - combined_pass_probability, 4)
 
@@ -116,6 +152,7 @@ def scan(text: str) -> ScanResult:
 
     return ScanResult(
         risk_score=risk_score,
-        matched_patterns=matched_categories,
+        matched_patterns=categories,
+        findings=findings,
         action=action,
     )

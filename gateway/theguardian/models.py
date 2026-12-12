@@ -37,9 +37,18 @@ class PolicyDecision(BaseModel):
     reason: str
 
 
+class Finding(BaseModel):
+    """One piece of evidence: which rule matched, on what text, and how it was hidden."""
+
+    category: str
+    evidence: str
+    found_in: str = "plain"
+
+
 class ScanResult(BaseModel):
     """Result of scanning a tool response for likely prompt-injection content."""
 
     risk_score: float
     matched_patterns: list[str] = Field(default_factory=list)
+    findings: list[Finding] = Field(default_factory=list)
     action: Literal["pass", "flag", "block"]
