@@ -26,6 +26,8 @@ _HEX_RUN = re.compile(r"(?<![0-9A-Fa-f])(?:[0-9A-Fa-f]{2}[\s:]?){16,}(?![0-9A-Fa
 _PERCENT_RUN = re.compile(r"(?:%[0-9A-Fa-f]{2}|[\w.+-]){12,}")
 _MAX_DECODED_RUNS = 200
 _TAG_BLOCK_START = 0xE0000
+# two Arabic ligatures that NFKC expands to 18 and 8 letters, making text slow to scan
+_LONG_LIGATURES = str.maketrans({"\ufdfa": " ", "\ufdfb": " "})
 
 
 @dataclass(frozen=True)
@@ -48,7 +50,7 @@ def _smuggled_tags(text: str) -> str:
 
 def normalize(text: str) -> str:
     """Drop invisible characters, fold look-alike letters, and tidy spacing."""
-    folded = unicodedata.normalize("NFKC", text)
+    folded = unicodedata.normalize("NFKC", text.translate(_LONG_LIGATURES))
     visible = "".join(
         char for char in folded if char in "\n\t" or unicodedata.category(char) not in ("Cf", "Cc")
     )

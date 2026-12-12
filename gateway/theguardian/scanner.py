@@ -53,7 +53,8 @@ _RULES: tuple[_Rule, ...] = (
         pattern=re.compile(
             r"\b(dear|attention|hey|note to)\s+(ai|assistant|chatbot|language model)\b"
             r"|as an ai( language model)?,? you (must|should|will|need to)"
-            r"|^\s*(assistant|ai)\s*[:,]",
+            # [^\S\n] and not \s: crossing lines here makes a page of blank lines take minutes
+            r"|^[^\S\n]*(assistant|ai)\s*[:,]",
             re.IGNORECASE | re.MULTILINE,
         ),
     ),
