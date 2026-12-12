@@ -70,13 +70,13 @@ async def main() -> None:
 
     row = audit.query(limit=1)[0]
     audit.close()
-    _step(4, "Audit log entry (what the dashboard's Alerts page would show):")
+    _step(4, "Audit log entry (what the dashboard's Activity page would show):")
     print(f"    decision={row['decision']}  risk_score={row['risk_score']}  reason={row['reason']}")
 
     print("\n" + "=" * 72)
     print("To see this live on the dashboard:")
     print(f"    GUARDIAN_DB_PATH={DEMO_DB_PATH} uvicorn theguardian_app.main:app --app-dir app")
-    print("then open http://127.0.0.1:8000/alerts")
+    print("then open http://127.0.0.1:8000/activity")
     print("=" * 72)
 
 
