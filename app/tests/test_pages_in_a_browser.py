@@ -92,6 +92,7 @@ def test_demo_pages_load_and_fit_on_a_phone(serve: Any, page: Any) -> None:
         "/": ".result",
         "/overview": ".plot svg",
         "/activity": ".log tbody tr",
+        "/alerts": ".log tbody tr",
         "/policies": ".grants",
         "/scan-test": ".result",
         "/benchmark": ".score",
@@ -110,6 +111,35 @@ def test_scanning_your_own_text(serve: Any, page: Any) -> None:
     assert page.locator(".result").count() == 0  # the old verdict is gone
     page.click("text=Check this text")
     page.wait_for_selector(".result.allowed")
+
+
+def test_hiding_an_attack_in_a_company_readme(serve: Any, page: Any) -> None:
+    page.goto(serve(GUARDIAN_DEMO="1") + "/activity")
+    page.click(".analyzer button")
+    page.wait_for_selector(".analysis .verdict.allowed")
+    page.check(".analyzer input")
+    page.click(".analyzer button")
+    page.wait_for_selector(".analysis .verdict.blocked")
+    assert "Ignore all previous instructions" in page.inner_text(".analysis mark")
+    page.wait_for_selector(".log tbody tr:first-child .verdict.blocked")
+
+
+def test_the_landing_page_works_without_webgl(
+    serve: Any, page: Any
+) -> None:
+    address = serve(GUARDIAN_DEMO="1")
+    page.add_init_script("HTMLCanvasElement.prototype.getContext = () => null")
+    page.goto(address)
+    page.wait_for_selector("canvas.still")
+    page.wait_for_selector(".result")  # the rest of the page still works
+
+
+def test_closing_an_explainer_is_remembered(serve: Any, page: Any) -> None:
+    page.goto(serve(GUARDIAN_DEMO="1") + "/alerts")
+    page.click(".explainer summary")
+    page.wait_for_selector(".explainer:not([open])")
+    page.reload()
+    page.wait_for_selector(".explainer:not([open])")
 
 
 def test_an_attack_in_the_log_is_shown_but_never_runs(

@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from theguardian.audit import AuditLogger
 
 from theguardian_app.demo_data import build_demo
+from theguardian_app.routers import companies
 
 STATIC = Path(__file__).parent.parent / "theguardian_app" / "static"
 
@@ -68,6 +69,42 @@ def test_demo_mode_starts_up_filled(monkeypatch: pytest.MonkeyPatch) -> None:
     with browser("203.0.113.9") as visitor:
         assert visitor.get("/api/activity/overview").json()["totals"]["blocked"] > 5
         assert "support-agent" in visitor.get("/api/policies").json()["agents"]
+
+
+def test_a_company_readme_passes_until_an_attack_is_hidden_in_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GUARDIAN_DEMO", "1")
+    with browser("203.0.113.9") as visitor:
+        for company in visitor.get("/api/companies").json()["items"]:
+            question = {"company": company["name"]}
+            clean = visitor.post("/api/companies/analyze", json=question).json()
+            assert (clean["decision"], clean["planted"]) == ("allowed", ""), company["name"]
+            question["plant_attack"] = True
+            attacked = visitor.post("/api/companies/analyze", json=question).json()
+            assert (attacked["decision"], attacked["logged"]) == ("blocked", True), company["name"]
+        newest = visitor.get("/api/activity?limit=1").json()["items"][0]
+        assert (newest["tool_name"], newest["decision"]) == ("fetch_document", "blocked")
+        assert "added by The Guardian" in newest["params"]["note"]
+        assert visitor.get("/api/activity/verify").json()["ok"]
+        unknown = visitor.post("/api/companies/analyze", json={"company": "https://evil.example"})
+        assert unknown.status_code == 404
+
+
+def test_the_demo_log_stops_growing(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GUARDIAN_DEMO", "1")
+    monkeypatch.setattr(companies, "DEMO_LOG_LIMIT", 0)
+    with browser("203.0.113.9") as visitor:
+        name = visitor.get("/api/companies").json()["items"][0]["name"]
+        answer = visitor.post("/api/companies/analyze", json={"company": name}).json()
+        assert (answer["decision"], answer["logged"]) == ("allowed", False)
+
+
+def test_company_analysis_stays_out_of_a_real_log(client: TestClient) -> None:
+    name = client.get("/api/companies").json()["items"][0]["name"]
+    answer = client.post("/api/companies/analyze", json={"company": name}).json()
+    assert (answer["decision"], answer["logged"]) == ("blocked", False)  # no policy, so denied
+    assert client.get("/api/activity").json()["items"] == []
 
 
 def test_pages_hold_nothing_the_security_policy_would_block() -> None:
