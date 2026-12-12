@@ -6,47 +6,47 @@ on:
   pull_request:
     branches: [main]
 
-jobs:
-  gateway:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - name: Install gateway package
-        run: pip install -e "./gateway[dev]"
-      - name: Lint (ruff)
-        run: ruff check gateway demo
-      - name: Type-check (mypy)
-        run: mypy gateway/theguardian
-      - name: Test (pytest)
-        run: pytest gateway/tests
+permissions:
+  contents: read
 
-  app:
+jobs:
+  test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
-      - name: "Install gateway package (no-deps, needed by scan_test_page.py)"
-        run: pip install --no-deps -e ./gateway
-      - name: Install app package
-        run: pip install -e "./app[dev]"
+          python-version: ${{ matrix.python-version }}
+      - name: Install both packages
+        run: pip install -e "./gateway[dev]" -e "./app[dev]"
       - name: Lint (ruff)
-        run: ruff check app
+        run: ruff check gateway app demo scripts benchmarks examples
       - name: Type-check (mypy)
-        run: mypy app/theguardian_app
+        run: mypy gateway/theguardian app/theguardian_app
       - name: Test (pytest)
-        run: pytest app/tests
+        run: pytest gateway/tests app/tests
+      - name: Staged demo
+        run: ./demo/run_demo.sh
 
   docker:
     runs-on: ubuntu-latest
-    needs: [gateway, app]
+    needs: test
+    env:
+      GUARDIAN_ADMIN_TOKEN: only-used-inside-this-ci-run
     steps:
       - uses: actions/checkout@v4
-      - name: Build gateway image
-        run: docker build -f gateway/Dockerfile -t theguardian-gateway .
-      - name: Build app image
-        run: docker build -f app/Dockerfile -t theguardian-app .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build and start both containers
+        run: docker compose up -d --build --wait --wait-timeout 120
+      - name: Use them as an agent and as an admin
+        run: |
+          pip install -q ./gateway httpx
+          python scripts/smoke_test.py
+      - name: Show logs if something failed
+        if: failure()
+        run: docker compose logs
