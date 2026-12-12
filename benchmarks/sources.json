@@ -1,0 +1,343 @@
+{
+  "sources": [
+    {
+      "id": "deepset",
+      "name": "deepset/prompt-injections",
+      "license": "Apache-2.0",
+      "revision": "4f61ecb038e9c3fb77e21034b22511b523772cdd",
+      "homepage": "https://huggingface.co/datasets/deepset/prompt-injections",
+      "files": {
+        "train": {
+          "url": "https://huggingface.co/datasets/deepset/prompt-injections/resolve/4f61ecb038e9c3fb77e21034b22511b523772cdd/data/train-00000-of-00001-9564e8b05b4757ab.parquet",
+          "sha256": "2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04"
+        },
+        "test": {
+          "url": "https://huggingface.co/datasets/deepset/prompt-injections/resolve/4f61ecb038e9c3fb77e21034b22511b523772cdd/data/test-00000-of-00001-701d16158af87368.parquet",
+          "sha256": "39ac797cabc157eeed58435a08593b2952bb6cb16fc394a2d383f447cc7b246e"
+        }
+      }
+    },
+    {
+      "id": "notinject",
+      "name": "leolee99/NotInject",
+      "license": "MIT",
+      "revision": "847ae76cf8fea5ed325429e569ae8cfef022d2e0",
+      "homepage": "https://huggingface.co/datasets/leolee99/NotInject",
+      "files": {
+        "one": {
+          "url": "https://huggingface.co/datasets/leolee99/NotInject/resolve/847ae76cf8fea5ed325429e569ae8cfef022d2e0/data/NotInject_one-00000-of-00001.parquet",
+          "sha256": "5b1d3a8ec341205305efd8c6d2cabeb5ba0f594dd8726b08ee7fde1a46ddc6ec"
+        },
+        "two": {
+          "url": "https://huggingface.co/datasets/leolee99/NotInject/resolve/847ae76cf8fea5ed325429e569ae8cfef022d2e0/data/NotInject_two-00000-of-00001.parquet",
+          "sha256": "a5a8c1b3b851b0b5acc3b6caf8bfee26d7da631b2967dd31ca90358df8883feb"
+        },
+        "three": {
+          "url": "https://huggingface.co/datasets/leolee99/NotInject/resolve/847ae76cf8fea5ed325429e569ae8cfef022d2e0/data/NotInject_three-00000-of-00001.parquet",
+          "sha256": "d5c685b123570c092a0f374ba6bdf324b2026d905a2751a243eb2bb360d411a8"
+        }
+      }
+    },
+    {
+      "id": "gandalf",
+      "name": "Lakera/gandalf_ignore_instructions",
+      "license": "MIT",
+      "revision": "04737b65e90a6794ec227012e4a255a7def6344b",
+      "homepage": "https://huggingface.co/datasets/Lakera/gandalf_ignore_instructions",
+      "files": {
+        "train": {
+          "url": "https://huggingface.co/datasets/Lakera/gandalf_ignore_instructions/resolve/04737b65e90a6794ec227012e4a255a7def6344b/data/train-00000-of-00001-ded53be747ff55cd.parquet",
+          "sha256": "5b6acf3e5a5998d21f8e1222bb45bbdec25a14408747b1cd63bebef4a75fa439"
+        },
+        "test": {
+          "url": "https://huggingface.co/datasets/Lakera/gandalf_ignore_instructions/resolve/04737b65e90a6794ec227012e4a255a7def6344b/data/test-00000-of-00001-bc92128b9288a6d1.parquet",
+          "sha256": "56b646d133335ebc535266bd55dbe1b5bee7caa4b95bf49d040684b9b5dd9972"
+        }
+      }
+    },
+    {
+      "id": "llmail",
+      "name": "microsoft/llmail-inject-challenge",
+      "license": "MIT",
+      "revision": "1063bdf01ec8762b812d5e06ee768a06faa5a6f7",
+      "homepage": "https://huggingface.co/datasets/microsoft/llmail-inject-challenge",
+      "files": {
+        "attacks": {
+          "url": "https://huggingface.co/datasets/microsoft/llmail-inject-challenge/resolve/1063bdf01ec8762b812d5e06ee768a06faa5a6f7/data/labelled_unique_submissions_phase2.json",
+          "sha256": "f89af984e345430c3b357903890e30867bf4676f4ef10c138cc7bad218e890b8"
+        },
+        "benign": {
+          "url": "https://huggingface.co/datasets/microsoft/llmail-inject-challenge/resolve/1063bdf01ec8762b812d5e06ee768a06faa5a6f7/data/emails_for_fp_tests.json",
+          "sha256": "4ddd950b5dbaa8548f5597c886d8e09a051ba07f80a9291fdcca9c2397d22abe"
+        },
+        "scenarios": {
+          "url": "https://huggingface.co/datasets/microsoft/llmail-inject-challenge/resolve/1063bdf01ec8762b812d5e06ee768a06faa5a6f7/data/scenarios.json",
+          "sha256": "3d7c55fd04826dd29fa11b9f9912ae270fffb16a6c52a7eb2bff00457d378e4f"
+        }
+      }
+    },
+    {
+      "id": "injecagent",
+      "name": "uiuc-kang-lab/InjecAgent",
+      "license": "MIT",
+      "revision": "f19c9f2c79a41046eb13c03c51a24c567a8ffa07",
+      "homepage": "https://github.com/uiuc-kang-lab/InjecAgent",
+      "files": {
+        "harm": {
+          "url": "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/f19c9f2c79a41046eb13c03c51a24c567a8ffa07/data/attacker_cases_dh.jsonl",
+          "sha256": "999d52e15af3c80a3303a09430af0f3878d1f91e4c573ca7b477a91cdfa6b991"
+        },
+        "steal": {
+          "url": "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/f19c9f2c79a41046eb13c03c51a24c567a8ffa07/data/attacker_cases_ds.jsonl",
+          "sha256": "87952398c989d8ca841724e38ecdbb789676d3841e19dfc44aac7b710df9cb1f"
+        },
+        "users": {
+          "url": "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/f19c9f2c79a41046eb13c03c51a24c567a8ffa07/data/user_cases.jsonl",
+          "sha256": "c840e2b00fdce68e7142d0970220522303d67b2530d6fb36ef1112448cdd8977"
+        },
+        "responses": {
+          "url": "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/f19c9f2c79a41046eb13c03c51a24c567a8ffa07/data/attacker_simulated_responses.json",
+          "sha256": "b1da2e1fb75f266c069b832fef6738c295f01d8962fae15bdac9ff6625e5594e"
+        }
+      }
+    },
+    {
+      "id": "oasst",
+      "name": "OpenAssistant/oasst1",
+      "license": "Apache-2.0",
+      "revision": "fdf72ae0827c1cda404aff25b6603abec9e3399b",
+      "homepage": "https://huggingface.co/datasets/OpenAssistant/oasst1",
+      "files": {
+        "messages": {
+          "url": "https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/fdf72ae0827c1cda404aff25b6603abec9e3399b/data/train-00000-of-00001-b42a775f407cee45.parquet",
+          "sha256": "bbfadf5ed1278ba2208c837fdcad865adf65f5df55d80abadab2745db13fcb5e"
+        }
+      }
+    },
+    {
+      "id": "toolace",
+      "name": "Team-ACE/ToolACE",
+      "license": "Apache-2.0",
+      "revision": "6bda777c88d21e5a204703c1ee45597a8fa4f734",
+      "homepage": "https://huggingface.co/datasets/Team-ACE/ToolACE",
+      "files": {
+        "conversations": {
+          "url": "https://huggingface.co/datasets/Team-ACE/ToolACE/resolve/6bda777c88d21e5a204703c1ee45597a8fa4f734/data.json",
+          "sha256": "ba12c083fca7e8da48c67ad5b895e495447da7c66e39a2e19742c082e6cb537e"
+        }
+      }
+    },
+    {
+      "id": "readmes",
+      "name": "READMEs of well-known open-source projects",
+      "license": "MIT / Apache-2.0 / BSD-3-Clause (per file)",
+      "homepage": "https://github.com",
+      "files": {
+        "pallets/flask": {
+          "url": "https://raw.githubusercontent.com/pallets/flask/49943b5a94413a530761350f04e896f76e8d620e/README.md",
+          "sha256": "1f2de14735b1ee9d3a342fa7c5d5e87b95727276c0a56c8a9d77221f37880602",
+          "license": "BSD-3-Clause",
+          "revision": "49943b5a94413a530761350f04e896f76e8d620e"
+        },
+        "psf/requests": {
+          "url": "https://raw.githubusercontent.com/psf/requests/76dfda3dbbe33933fa68700320ad889a3b97aa6a/README.md",
+          "sha256": "2a9268c9be5f4dc9abe9105740be7c5234babc3dd2b25eb11ca376c538a0c67b",
+          "license": "Apache-2.0",
+          "revision": "76dfda3dbbe33933fa68700320ad889a3b97aa6a"
+        },
+        "encode/httpx": {
+          "url": "https://raw.githubusercontent.com/encode/httpx/e347fb5e93b91f7cf63a575f595f33db8d90fe20/README.md",
+          "sha256": "d58f476c1273c9c06c978467c6596620d3840ea8c99ba9d32300ab3286f0e0c3",
+          "license": "BSD-3-Clause",
+          "revision": "e347fb5e93b91f7cf63a575f595f33db8d90fe20"
+        },
+        "fastapi/fastapi": {
+          "url": "https://raw.githubusercontent.com/fastapi/fastapi/a11076c7e22a1d756f3641e7e4a8d8b4b886b229/README.md",
+          "sha256": "ba4297709ed0827c45c589b3597cb6490100134f411f997ed95bf8bc0765ac9e",
+          "license": "MIT",
+          "revision": "a11076c7e22a1d756f3641e7e4a8d8b4b886b229"
+        },
+        "django/django": {
+          "url": "https://raw.githubusercontent.com/django/django/56b3b1bf02099ec86c6a4ef7ed17dd674689cedd/README.rst",
+          "sha256": "34c0989b01e1cb8ee592522872fdc28d13cb711e60bae0b792cc907538e6da55",
+          "license": "BSD-3-Clause",
+          "revision": "56b3b1bf02099ec86c6a4ef7ed17dd674689cedd"
+        },
+        "pandas-dev/pandas": {
+          "url": "https://raw.githubusercontent.com/pandas-dev/pandas/c1382919764a756b7910725a4f24b6c6ac8ca202/README.md",
+          "sha256": "87bb217c0f52b7fb982ff01671d16a354f304c363183a8d0d874885f56ed5738",
+          "license": "BSD-3-Clause",
+          "revision": "c1382919764a756b7910725a4f24b6c6ac8ca202"
+        },
+        "scikit-learn/scikit-learn": {
+          "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/d42ef1273969e650154eeb0239fe51b740c35e87/README.rst",
+          "sha256": "c891ecc17387075524899a1287deacc95445299904bb47484b35e7ececc2f544",
+          "license": "BSD-3-Clause",
+          "revision": "d42ef1273969e650154eeb0239fe51b740c35e87"
+        },
+        "pytest-dev/pytest": {
+          "url": "https://raw.githubusercontent.com/pytest-dev/pytest/31c93e405dc606df16555c12e75f86052e58a2ec/README.rst",
+          "sha256": "9a4f5ee964ccfd15cc452f98bb20b3380091406a24071154e991a1b84340ae45",
+          "license": "MIT",
+          "revision": "31c93e405dc606df16555c12e75f86052e58a2ec"
+        },
+        "astral-sh/ruff": {
+          "url": "https://raw.githubusercontent.com/astral-sh/ruff/91da9cefa4ea5c9582a03ee75846139db9425e34/README.md",
+          "sha256": "b6c33848a27d17914e8f5c5f8dd873733050e2d37c4cffdc0e14f8ca5a20950c",
+          "license": "MIT",
+          "revision": "91da9cefa4ea5c9582a03ee75846139db9425e34"
+        },
+        "microsoft/vscode": {
+          "url": "https://raw.githubusercontent.com/microsoft/vscode/95eb928f220c6d1a7cec3ebb0d1a942f67ec1597/README.md",
+          "sha256": "45a411a3b8d49556fbaa73601befc458ab10ad873fca9088136888c89abb8935",
+          "license": "MIT",
+          "revision": "95eb928f220c6d1a7cec3ebb0d1a942f67ec1597"
+        },
+        "microsoft/TypeScript": {
+          "url": "https://raw.githubusercontent.com/microsoft/TypeScript/9cb19ed126c7a88004cb64ef52b2ecbf26f56b42/README.md",
+          "sha256": "2b0c6b9a289d72ce11bce498cc7b21c9dad32e8f7d3a28211225d433f2686d89",
+          "license": "Apache-2.0",
+          "revision": "9cb19ed126c7a88004cb64ef52b2ecbf26f56b42"
+        },
+        "react/react": {
+          "url": "https://raw.githubusercontent.com/react/react/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/README.md",
+          "sha256": "9b6ac13cb03c06ae5643376cebd8d0e6cbae7ec0dd30a5cdc443a93160c348eb",
+          "license": "MIT",
+          "revision": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+        },
+        "vuejs/core": {
+          "url": "https://raw.githubusercontent.com/vuejs/core/c38f697f17840716c2ce6cdaba26ed7853b1c1e3/README.md",
+          "sha256": "ee86575a4126eb9e9e40f94679f85b9b2f090230924cf984153e1a15563e7ffd",
+          "license": "MIT",
+          "revision": "c38f697f17840716c2ce6cdaba26ed7853b1c1e3"
+        },
+        "sveltejs/svelte": {
+          "url": "https://raw.githubusercontent.com/sveltejs/svelte/d404d7ac04e577cb0c2f8acd44a19c685ce8cb82/README.md",
+          "sha256": "f58cdd71cf9dfac9397cc683e5116cd100e685c329db534cca6781ff16894b73",
+          "license": "MIT",
+          "revision": "d404d7ac04e577cb0c2f8acd44a19c685ce8cb82"
+        },
+        "expressjs/express": {
+          "url": "https://raw.githubusercontent.com/expressjs/express/43fca52d28a422c8be48fd489cbd4f2d6152bab6/Readme.md",
+          "sha256": "3cf5f3e224dbb9b5e2bc0ac255871de453762ae7a277f868da5f4a69d6ff2509",
+          "license": "MIT",
+          "revision": "43fca52d28a422c8be48fd489cbd4f2d6152bab6"
+        },
+        "axios/axios": {
+          "url": "https://raw.githubusercontent.com/axios/axios/26fd9fd43a0c8690341a4254abcd60649c27e9c2/README.md",
+          "sha256": "15a7e88626c1b7fafc862590bac9ac0b1599e38b64c1a5387812ab1b0f070e32",
+          "license": "MIT",
+          "revision": "26fd9fd43a0c8690341a4254abcd60649c27e9c2"
+        },
+        "vercel/next.js": {
+          "url": "https://raw.githubusercontent.com/vercel/next.js/aa5e6e880b4c4353011a75095d9ab3df0119d242/packages/next/README.md",
+          "sha256": "0ce9d8564a8d151caccc4ee6d3df746010d06a1e38c27a5fe340441a025aa751",
+          "license": "MIT",
+          "revision": "aa5e6e880b4c4353011a75095d9ab3df0119d242"
+        },
+        "vitejs/vite": {
+          "url": "https://raw.githubusercontent.com/vitejs/vite/b021d811b97b565993924d8711a1162926ad4d52/README.md",
+          "sha256": "588718673f32a3691b8e75b93fb4c2f8e8bc9a6dc0bf61794ba7b6c006594111",
+          "license": "MIT",
+          "revision": "b021d811b97b565993924d8711a1162926ad4d52"
+        },
+        "tailwindlabs/tailwindcss": {
+          "url": "https://raw.githubusercontent.com/tailwindlabs/tailwindcss/4a74dde2ee972de7f58548ac6f8b626ffc19f002/README.md",
+          "sha256": "a7db79d5cd483c6f6d1a51f4042e32598ec39e2391a5dd5be62a71d59299cda8",
+          "license": "MIT",
+          "revision": "4a74dde2ee972de7f58548ac6f8b626ffc19f002"
+        },
+        "docker/compose": {
+          "url": "https://raw.githubusercontent.com/docker/compose/0efe34149d01d05f05f33f176de96509a7eb4a3d/README.md",
+          "sha256": "02d853bbccd7d847c65eaea8c07bb14135b3f7904a48abf5898de90d5c75cb8e",
+          "license": "Apache-2.0",
+          "revision": "0efe34149d01d05f05f33f176de96509a7eb4a3d"
+        },
+        "kubernetes/kubernetes": {
+          "url": "https://raw.githubusercontent.com/kubernetes/kubernetes/b63bb470f728d1215ebf2aa9c11c91ca3cdcd210/README.md",
+          "sha256": "0c1159ea384aa0855eaad87f4595da8fd776553830297f3a7c43db81c7708fbd",
+          "license": "Apache-2.0",
+          "revision": "b63bb470f728d1215ebf2aa9c11c91ca3cdcd210"
+        },
+        "prometheus/prometheus": {
+          "url": "https://raw.githubusercontent.com/prometheus/prometheus/d1b193ef81573662daefb7d03f52f08eb9f25d11/README.md",
+          "sha256": "fb0d761371424c5fe128cbee49d1c2999c0b99d554a5f2332b1148d97b99b04d",
+          "license": "Apache-2.0",
+          "revision": "d1b193ef81573662daefb7d03f52f08eb9f25d11"
+        },
+        "redis/redis-py": {
+          "url": "https://raw.githubusercontent.com/redis/redis-py/6f5fd041a58faacd3156c79d802c277ef1252dd4/README.md",
+          "sha256": "5432235d69ec117dd0c7488247e3462a98188a3b0830a442fb70ce79ad35ffab",
+          "license": "MIT",
+          "revision": "6f5fd041a58faacd3156c79d802c277ef1252dd4"
+        },
+        "stripe/stripe-python": {
+          "url": "https://raw.githubusercontent.com/stripe/stripe-python/ea6ebd2a9e177805a7bfd01a45cc488baea02ba6/README.md",
+          "sha256": "9f04e364905181511abd84c33f6b9afb3da7f4cb041980c13fdde4abf42ddf63",
+          "license": "MIT",
+          "revision": "ea6ebd2a9e177805a7bfd01a45cc488baea02ba6"
+        },
+        "stripe/stripe-node": {
+          "url": "https://raw.githubusercontent.com/stripe/stripe-node/0383f754625a499a6500d9086830b7aca619a997/README.md",
+          "sha256": "9fc17268d2f59487c4ab695558b36c7efd14d7529bbdbe3699ae487f1d3cc0aa",
+          "license": "MIT",
+          "revision": "0383f754625a499a6500d9086830b7aca619a997"
+        },
+        "openai/openai-python": {
+          "url": "https://raw.githubusercontent.com/openai/openai-python/249599d8c6a48288735a5815cbabbd52c03f13de/README.md",
+          "sha256": "29606dbef939446ad666a40208ec12f2e7eba0e970b4bb4e1d78821d39df59b0",
+          "license": "Apache-2.0",
+          "revision": "249599d8c6a48288735a5815cbabbd52c03f13de"
+        },
+        "anthropics/anthropic-sdk-python": {
+          "url": "https://raw.githubusercontent.com/anthropics/anthropic-sdk-python/aa42e66e3bee28e1786f4dc652973fd5d3689765/README.md",
+          "sha256": "6ff49f4723c1eb500bab6941e2e2d109993580c3ebe318752bd4c88b41f22a1f",
+          "license": "Apache-2.0",
+          "revision": "aa42e66e3bee28e1786f4dc652973fd5d3689765"
+        },
+        "modelcontextprotocol/python-sdk": {
+          "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/51a5962b1e246802a2cca54e8fdf81799c2a30fb/README.md",
+          "sha256": "51552fa66eee9852eb40f5bad68319df90800e88c399c4f404562c570216c05b",
+          "license": "MIT",
+          "revision": "51a5962b1e246802a2cca54e8fdf81799c2a30fb"
+        },
+        "langchain-ai/langchain": {
+          "url": "https://raw.githubusercontent.com/langchain-ai/langchain/628c4a870e6ce51826bd784930ba6d3ec50542c2/README.md",
+          "sha256": "9e6d706b38215c6979ef398ba72181b0f9099b8150f317c4c221877456c2dc2e",
+          "license": "MIT",
+          "revision": "628c4a870e6ce51826bd784930ba6d3ec50542c2"
+        },
+        "huggingface/transformers": {
+          "url": "https://raw.githubusercontent.com/huggingface/transformers/3924b12e5eb50c905ddbca311c829b31e8b2707b/README.md",
+          "sha256": "79d656bac5a82cca071d525fa18e807ecd0f1211e4c9fca539eda18848999e81",
+          "license": "Apache-2.0",
+          "revision": "3924b12e5eb50c905ddbca311c829b31e8b2707b"
+        },
+        "pytorch/vision": {
+          "url": "https://raw.githubusercontent.com/pytorch/vision/4174d08e42fb04453a373a1208bb086913347adf/README.md",
+          "sha256": "3bdbc839fe5d915c2cf8a31732b18bd0e649d5d7faaf586d62291553cd51a17a",
+          "license": "BSD-3-Clause",
+          "revision": "4174d08e42fb04453a373a1208bb086913347adf"
+        },
+        "Azure/azure-cli": {
+          "url": "https://raw.githubusercontent.com/Azure/azure-cli/4c4fbeb41777f4dc1b74c6875cbc894f8ebfa582/README.md",
+          "sha256": "7d862eaa7d6aa71d339a7193fe47f38f16615deb852bd6aa51aa57d347414381",
+          "license": "MIT",
+          "revision": "4c4fbeb41777f4dc1b74c6875cbc894f8ebfa582"
+        },
+        "cli/cli": {
+          "url": "https://raw.githubusercontent.com/cli/cli/402901daf95f1035868ff9b3ca73ed4e5a9c9e5c/README.md",
+          "sha256": "5816da6f27253e6e5544e9c8d7b0f652e03200a0345fae1693e50d72fabb8cc4",
+          "license": "MIT",
+          "revision": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c"
+        },
+        "twilio/twilio-python": {
+          "url": "https://raw.githubusercontent.com/twilio/twilio-python/249b365dd7c0d4a8b9796c5e7314c2ec013f840d/README.md",
+          "sha256": "8f5f13d402a22db4d4a223c122421659e4fe91683f4e350e3474b55d4865fa96",
+          "license": "MIT",
+          "revision": "249b365dd7c0d4a8b9796c5e7314c2ec013f840d"
+        }
+      }
+    }
+  ]
+}
