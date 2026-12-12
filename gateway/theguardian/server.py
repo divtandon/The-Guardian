@@ -14,12 +14,27 @@ from mcp.server.lowlevel import Server
 from mcp.server.lowlevel.server import ServerRequestContext
 
 from theguardian.proxy import GatewayProxy
+from theguardian.tokens import AGENT_SCOPE_KEY
 
 SEPARATOR = "__"
 
 
-def build_gateway_server(agent_id: str, proxy: GatewayProxy) -> Server[None]:
-    """Build the gateway's MCP server, scoped to a single agent identity."""
+def build_gateway_server(agent_id: str | None, proxy: GatewayProxy) -> Server[None]:
+    """Build the gateway's MCP server.
+
+    With an `agent_id`, every call is made as that one agent (stdio, where the process
+    belongs to whoever started it). With None, the agent is whoever the request's token
+    was issued to; `RequireAgentToken` has already checked it.
+    """
+
+    def caller(ctx: ServerRequestContext[None]) -> str:
+        if agent_id is not None:
+            return agent_id
+        scope = getattr(ctx.request, "scope", {})
+        identified = scope.get(AGENT_SCOPE_KEY)
+        if not isinstance(identified, str):
+            raise PermissionError("request reached the gateway without an agent identity")
+        return identified
 
     async def on_list_tools(
         ctx: ServerRequestContext[None],
@@ -27,7 +42,7 @@ def build_gateway_server(agent_id: str, proxy: GatewayProxy) -> Server[None]:
     ) -> types.ListToolsResult:
         tools = [
             tool.model_copy(update={"name": f"{server_name}{SEPARATOR}{tool.name}"})
-            for server_name, tool in await proxy.list_tools(agent_id)
+            for server_name, tool in await proxy.list_tools(caller(ctx))
         ]
         return types.ListToolsResult(tools=tools)
 
@@ -51,7 +66,7 @@ def build_gateway_server(agent_id: str, proxy: GatewayProxy) -> Server[None]:
                 ],
                 is_error=True,
             )
-        return await proxy.call_tool(agent_id, server_name, tool_name, params.arguments or {})
+        return await proxy.call_tool(caller(ctx), server_name, tool_name, params.arguments or {})
 
     return Server(
         name="the-guardian",

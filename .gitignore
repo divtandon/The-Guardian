@@ -27,3 +27,8 @@ dist/
 .venv-ml/
 benchmarks/raw/
 benchmarks/prepared/
+
+# Agent token hashes and local audit logs belong to a deployment, not the repo
+tokens.yaml
+*.db-wal
+*.db-shm
