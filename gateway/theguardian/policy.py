@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import time
 from collections import defaultdict
-from fnmatch import fnmatch
+from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +16,62 @@ from theguardian.models import PolicyConfig, PolicyDecision
 DEFAULT_POLICY_PATH = Path(
     os.environ.get("GUARDIAN_POLICY_PATH", str(Path(__file__).parent / "config" / "policy.yaml"))
 )
+
+
+def normalize_path(path: str) -> str | None:
+    """Resolve a requested path to the one canonical form policy globs are matched on.
+
+    Matching the raw string would let `/data/public/../private/x` satisfy a
+    `/data/public/**` rule, because glob matching knows nothing about directories.
+    Returns None when the path can't be reasoned about safely (NUL bytes, or `..`
+    climbing above the root), which callers must treat as a denial.
+    """
+    if "\x00" in path:
+        return None
+    unified = path.replace("\\", "/")
+    absolute = unified.startswith("/")
+    parts: list[str] = []
+    for segment in unified.split("/"):
+        if segment in ("", "."):
+            continue
+        if segment == "..":
+            if not parts:
+                return None
+            parts.pop()
+        else:
+            parts.append(segment)
+    return ("/" if absolute else "") + "/".join(parts)
+
+
+def path_is_allowed(path: str, patterns: list[str]) -> bool:
+    """True if the canonical form of `path` matches at least one allowed glob."""
+    normalized = normalize_path(path)
+    return normalized is not None and any(
+        fnmatchcase(normalized, pattern) for pattern in patterns
+    )
+
+
+# argument names real MCP file servers use for paths; checking only "path" would let
+# move_file(source=..., destination=...) or read_multiple_files(paths=[...]) walk past
+_PATH_ARGUMENTS = frozenset(
+    {
+        "path", "paths", "file", "files", "filepath", "file_path", "filename",
+        "directory", "dir", "source", "destination",
+    }
+)
+
+
+def _path_arguments(params: dict[str, Any]) -> list[str]:
+    """Every path-like string in a call's arguments, whatever the tool named it."""
+    found: list[str] = []
+    for key, value in params.items():
+        if key.lower() not in _PATH_ARGUMENTS:
+            continue
+        if isinstance(value, str):
+            found.append(value)
+        elif isinstance(value, list):
+            found.extend(item for item in value if isinstance(item, str))
+    return found
 
 
 class PolicyEngine:
@@ -85,17 +141,15 @@ class PolicyEngine:
             )
 
         # allowed_paths narrows path-taking tools (e.g. read_file); it has nothing
-        # to say about a call with no 'path' argument (e.g. fetch_document takes a
+        # to say about a call with no path-like argument (e.g. fetch_document takes a
         # document_id) — that's still governed by allowed_tools/deny_tools above.
         if server_policy.allowed_paths is not None:
-            path = params.get("path")
-            if isinstance(path, str) and not any(
-                fnmatch(path, pattern) for pattern in server_policy.allowed_paths
-            ):
-                return PolicyDecision(
-                    allowed=False,
-                    reason=f"path '{path}' is outside allowed_paths for server '{server}'",
-                )
+            for path in _path_arguments(params):
+                if not path_is_allowed(path, server_policy.allowed_paths):
+                    return PolicyDecision(
+                        allowed=False,
+                        reason=f"path '{path}' is outside allowed_paths for server '{server}'",
+                    )
 
         if server_policy.max_calls_per_minute is not None and not self._check_rate_limit(
             agent_id, server, server_policy.max_calls_per_minute
