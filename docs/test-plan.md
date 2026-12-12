@@ -1,36 +1,54 @@
 # Test plan
 
-What's actually tested, categorized the way a QA course would categorize it, not just "there are tests." 63 tests across `gateway/tests/` as of Phase 2.
+What is tested, how, and what isn't. Run everything with:
 
-## Categories
+```bash
+pytest gateway/tests app/tests
+ruff check gateway app demo scripts benchmarks examples
+mypy gateway/theguardian app/theguardian_app
+```
 
-**Black-box (behavioral, no knowledge of internals) vs. white-box (exercises internal logic directly)**
+CI runs these on Python 3.11 and 3.13. It then starts both containers and uses them from the
+outside, as an agent and as an admin (`scripts/smoke_test.py`).
 
-| File | Black-box | White-box |
+## What each file covers
+
+| File | Question it answers | Style |
 |---|---|---|
-| `test_policy.py` | Allow/deny outcomes for given inputs | `reload()` picking up a changed file; rate-limiter's internal sliding window scoped correctly per (agent, server) |
-| `test_scanner.py` | Every fixture payload/benign text gets the right verdict | The noisy-OR scoring formula itself — `test_two_medium_hits_combine_via_noisy_or` asserts the exact combined score, not just the resulting action |
-| `test_audit.py` | Log-then-query roundtrip returns what was written | Redaction internals — filename preserved, directory hidden, hash deterministic |
-| `test_smoke.py` | Full black-box: real MCP client/server round trip, only the observable result (blocked vs. allowed, and whether the mock server's call log is empty) is asserted |
+| `test_policy.py` | Does each kind of rule allow and deny what it should? | black-box |
+| `test_path_policy.py` | Can a path climb out of its folder? | black-box, hostile inputs |
+| `test_policy_file.py` | Is a broken or misspelled policy refused, and never overwritten? | black-box |
+| `test_scanner.py` | Do known attacks and harmless texts get the right verdict? Is the score exact? | both |
+| `test_obfuscation.py` | Do disguised attacks still get caught, without flagging ordinary encoded data? | black-box, hostile inputs |
+| `test_scan_speed.py` | Can a response be built to stall the scanner? | performance |
+| `test_audit.py`, `test_audit_chain.py` | Is private data masked? Does a changed log show? | both |
+| `test_proxy.py` | What happens with malicious, slow, broken or enormous servers? | integration |
+| `test_smoke.py` | Does a real MCP round trip stop a denied call before the server sees it? | integration |
+| `test_cli.py` | Do setup, tokens and the network server work as a user would run them? | end to end |
+| `app/tests/test_access.py` | Who gets into the dashboard, in each mode? | black-box, hostile inputs |
+| `app/tests/test_api.py` | Do search, overview and policy edits behave? | black-box |
+| `app/tests/test_demo_and_scanner.py` | Is the demo data what the pages claim it is? | both |
 
-**Functional vs. regression**
+## Bugs these tests exist for
 
-Everything above is functional testing (does the unit do what it's supposed to). There's no dedicated regression suite yet — at this project's size, the functional suite doubles as the regression suite: a future change to `policy.py` or `scanner.py` that breaks prior behavior fails one of these same tests. That stops being true once the test suite gets large enough that a real regression subset (a curated "these must never break" tier) becomes worth maintaining separately — not yet.
+Each of these was real, and has a test so it can't come back:
 
-**Structural vs. model-based**
+- `/data/public/../private/` got past the folder rule, and later so did `%2e%2e`.
+- Zero-width characters, look-alike letters, extra spaces and Base64 all hid an attack.
+- 100 KB of blank lines made the scanner run for minutes.
+- The dashboard let anyone who could reach it rewrite the policy.
+- Removing an agent's access failed because the request has no body.
 
-The parametrized tests over `INJECTION_PAYLOADS` / `BENIGN_TEXTS` are the closest thing here to model-based testing: the fixture set is a small model of "the space of injection attempts vs. normal tool output," and every entry in it is a test case, rather than hand-writing one test per code path through `scanner.py`.
+## Measuring the scanner
 
-## What's covered
+Unit tests can't say how good a detector is, because the rules were written while looking at
+them. [benchmark.md](benchmark.md) measures it on public data it wasn't trained on.
 
-- Policy engine: allow/deny for every rule type (tool allow-list, `deny_tools`, wildcard `allowed_paths`, rate limiting, unknown agent/server), hot reload.
-- Scanner: all 6 rule categories, both individually and combined (noisy-OR), plus explicit false-positive guards (fixture texts chosen to share keywords with real rules without tripping them).
-- Audit log: write/query roundtrip, filtering (agent, decision, min risk score), ordering, redaction (secrets, paths, embedded emails).
-- End-to-end: a real MCP `Client`/`Server` round trip over an in-process transport proves policy enforcement actually blocks a call before the downstream mock server is ever invoked (not just that the function returns the right value in isolation).
+## What isn't covered
 
-## What isn't covered yet
-
-- **Dashboard (Phase 3)**: `app/tests/test_api.py` covers the REST endpoints; the NiceGUI pages themselves don't have browser-level/e2e tests — manually verified per the plan's verification section instead.
-- **Load / stress on rate limiting**: the rate limiter is tested for correctness at a handful of calls, not under concurrent load or clock edge cases (a call landing exactly at the 60-second boundary).
-- **Scanner precision/recall against attacks not in the fixture set**: `scripts/llm_judge_eval.py` (Phase 4 stretch goal) measures this directly against an LLM judge, but it's a one-time comparison script, not part of the regular suite.
-- **Docker image correctness**: covered by `docker-compose up` working (manual verification step), not an automated container test.
+- **The interface in a browser.** Pages were checked by hand in Chromium on desktop and phone
+  sizes, in light and dark. No automated browser tests run in CI, and no other browser was tried.
+- **Many agents at once.** Rate limits and the log are tested for correctness, not under load.
+- **Servers in the wild.** The gateway was tried against the official filesystem server and
+  purpose-built ones, not a broad range.
+- **An outside review.** Nobody independent has tried to break it yet.
