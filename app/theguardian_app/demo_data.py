@@ -37,6 +37,8 @@ agents:
       - name: files
         allowed_tools: [read_file, list_directory]
         allowed_paths: ["/shared/**"]
+      - name: filesystem
+        allowed_tools: [fetch_document]
   ops-agent:
     allowed_servers:
       - name: inventory

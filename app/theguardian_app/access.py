@@ -40,6 +40,8 @@ _OPEN_PATHS = {
     "/api/examples",
     "/api/benchmark",
 }
+# posts a demo visitor may make: one only asks, the other adds from a fixed list, up to a cap
+_DEMO_PATHS = {"/api/policies/test", "/api/companies/analyze"}
 _LOOPBACK_NAMES = {"localhost", "127.0.0.1", "[::1]"}
 _recent_failures: deque[float] = deque(maxlen=10)
 
@@ -112,7 +114,7 @@ def refuse(request: Request) -> JSONResponse | None:
         return JSONResponse({"detail": f"Missing {CHANGE_HEADER} header."}, 403)
     if path in _OPEN_PATHS:
         return None
-    if current == "demo" and changes_something and path != "/api/policies/test":
+    if current == "demo" and changes_something and path not in _DEMO_PATHS:
         return JSONResponse({"detail": "This public demo is read-only."}, 403)
     if current == "password" and not session_is_valid(request.cookies.get(SESSION_COOKIE)):
         return JSONResponse({"detail": "Sign in to continue."}, 401)

@@ -10,12 +10,12 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from theguardian_app import __version__, access, db
 from theguardian_app.demo_data import build_demo
-from theguardian_app.routers import activity, alerts, policies, scanning, session
+from theguardian_app.routers import activity, alerts, companies, policies, scanning, session
 
 STATIC = Path(__file__).parent / "static"
 DEMO_REFRESH_SECONDS = 6 * 60 * 60
@@ -76,7 +76,7 @@ async def guard(
     return response
 
 
-for module in (session, activity, alerts, policies, scanning):
+for module in (session, activity, alerts, companies, policies, scanning):
     app.include_router(module.router)
 
 
@@ -101,17 +101,13 @@ def login() -> FileResponse:
 
 @app.api_route("/overview", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/activity", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/alerts", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/policies", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/scan-test", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/benchmark", methods=["GET", "HEAD"], include_in_schema=False)
 def dashboard() -> FileResponse:
     """One page; app.js shows the view that matches the address."""
     return _page("app.html")
-
-
-@app.get("/alerts", include_in_schema=False)
-def old_alerts_page() -> RedirectResponse:
-    return RedirectResponse("/activity?decision=stopped")
 
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
