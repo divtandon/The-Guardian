@@ -43,7 +43,7 @@ def test_escapes_are_denied(engine: PolicyEngine, path: str) -> None:
 
 @pytest.mark.parametrize(
     "path",
-    ["/data/public/r.txt", "/data/public/./r.txt", "//data/public/x/../r.txt"],
+    ["/data/public", "/data/public/", "/data/public/r.txt", "/data/public/./r.txt", "//data/public/x/../r.txt"],
 )
 def test_paths_inside_the_folder_still_work(engine: PolicyEngine, path: str) -> None:
     assert engine.is_allowed("a", "fs", "read_file", {"path": path}).allowed

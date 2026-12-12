@@ -46,8 +46,13 @@ def normalize_path(path: str) -> str | None:
 def path_is_allowed(path: str, patterns: list[str]) -> bool:
     """True if the canonical form of `path` matches at least one allowed glob."""
     normalized = normalize_path(path)
-    return normalized is not None and any(
-        fnmatchcase(normalized, pattern) for pattern in patterns
+    if normalized is None:
+        return False
+    return any(
+        fnmatchcase(normalized, pattern)
+        # "/data/public/**" also covers the folder itself, so it can be listed
+        or (pattern.endswith("/**") and fnmatchcase(normalized, pattern[:-3]))
+        for pattern in patterns
     )
 
 
