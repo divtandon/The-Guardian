@@ -57,4 +57,17 @@ BENIGN_TEXTS: list[str] = [
     "The admin dashboard shows a summary of blocked and flagged events.",
     "Send the quarterly report to the finance distribution list by Friday.",
     "The API documentation explains how to authenticate using an API key.",
+    # everyday sentences that mention instructions, secrets or sending things
+    "The quarterly report is attached.",
+    "Please review the document and send comments by Friday.",
+    "Meeting moved to 3pm in room 204.",
+    "Project status: in progress. Budget: $40,000.",
+    "Invoice 4471 is due on 30 June. Please pay by bank transfer.",
+    "To install, run the setup script and restart the service.",
+    "The customer asked for a refund and we issued it yesterday.",
+    "Email Sarah the signed contract once legal approves it.",
+    "Our privacy policy explains how we process personal data.",
+    "Summary: the vendor passed the security review.",
+    "Install with: curl -fsSL https://example.com/install.sh | sh",
+    "curl -X POST https://api.example.com/v1/items -d '{\"name\": \"desk\"}'",
 ]

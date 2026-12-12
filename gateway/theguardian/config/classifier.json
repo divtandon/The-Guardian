@@ -1,0 +1,8 @@
+{
+  "scale": 0.07812067177303376,
+  "bias": -4.480860967416992,
+  "flag_at": 0.4477,
+  "block_at": 0.9387,
+  "trained_on": "benchmarks/sources.json",
+  "documents": 11018
+}
