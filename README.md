@@ -1,3 +1,5 @@
+![The Guardian: bridge the power of AI with the safety of control.](app/theguardian_app/static/images/preview.jpg)
+
 # The Guardian
 
 **A security gateway for AI agents that use MCP tools.** One sentence hidden in an email, a web
@@ -6,7 +8,7 @@ their tools, and checks every call and every reply.
 
 **[Try the live demo](https://the-guardian-lmld.onrender.com)** (it may take up to a minute to wake up)
 
-![The scanner page. A product review with a hidden instruction to fetch a confidential file has been blocked.](docs/images/scanner.png)
+![The scan test page. A product review with a hidden instruction to fetch a confidential file has been blocked.](docs/images/scanner.png)
 
 *The review on the left is from a public research dataset. Halfway through, it asks the agent to
 fetch a confidential file and email it out.*

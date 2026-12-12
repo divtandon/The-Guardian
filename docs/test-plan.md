@@ -48,7 +48,7 @@ them. [benchmark.md](benchmark.md) measures it on public data it wasn't trained 
 ## What isn't covered
 
 - **Other browsers.** The pages are only tested in Chromium. Their look was checked by hand, on
-  desktop and phone sizes, in light and dark.
+  phone, tablet, desktop and very wide sizes.
 - **Many agents at once.** Rate limits and the log are tested for correctness, not under load.
 - **Servers in the wild.** The gateway was tried against the official filesystem server and
   purpose-built ones, not a broad range.

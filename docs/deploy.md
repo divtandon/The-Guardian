@@ -13,7 +13,8 @@ the dashboard.
 
 ## Public demo on Render
 
-The demo is the dashboard alone, read-only, filled with a staged day of activity. It holds
+The demo is the dashboard alone, read-only, filled with a staged day of activity. (Visitors
+can add one kind of entry, by analyzing a company from a fixed list, up to a limit.) It holds
 no secrets and connects to nothing.
 
 1. Sign in at [dashboard.render.com](https://dashboard.render.com) with GitHub.
