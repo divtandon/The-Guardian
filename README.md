@@ -1,96 +1,131 @@
 # The Guardian
 
-Hey, I'm Divyanshu, a CS junior at ASU. This is a security gateway for MCP-connected AI agents, and it's the project I built to actually understand a problem I kept reading about instead of just nodding along to it: an agent hooked up to real tools (a filesystem, an API, a webpage) inherits whatever access those tools have, and a single sentence hidden in a document it fetches can quietly redirect it into misusing that access. No stolen credentials, no malware, just text.
+**A security gateway for AI agents that use MCP tools.** One sentence hidden in an email, a web
+page or a file can tell an agent to leak your data. The Guardian stands between your agents and
+their tools, and checks every call and every reply.
 
-The Guardian sits between an agent and the MCP tool servers it calls. Every tool call goes through a deny-by-default policy check before it's forwarded anywhere, and every tool *response* gets scanned for injection attempts before the agent ever sees it. Everything gets logged, and there's a dashboard to watch it happen and tune policy live.
+![The scanner page. A product review with a hidden instruction to fetch a confidential file has been blocked.](docs/images/scanner.png)
 
-To be upfront: this is a proof of concept I built to learn the problem deeply and show that I understand it, not something I'm pitching as a production security product. There are real commercial MCP gateways doing this at scale, and I'm not competing with them. See `PROJECT_SPEC.md` §2 and the "Responsible use" note in `docs/threat-model.md` if you want the full framing.
+*The review on the left is from a public research dataset. Halfway through, it asks the agent to
+fetch a confidential file and email it out.*
 
-## How it fits together
+## What it does
+
+1. **Who is asking?** Each agent has its own token.
+2. **Is it allowed?** Anything you haven't granted is denied, down to the tool and the folder.
+   Agents aren't even shown tools they can't use.
+3. **Is a secret leaving?** Calls carrying an API key or private key are stopped.
+4. **What came back?** Replies are scanned for planted instructions, including encoded and
+   invisible ones. Clear attacks are blocked, and doubtful ones arrive with a warning.
+5. **Is it on record?** Every decision is logged with its reason, in a log that shows if someone
+   edits it.
 
 ```mermaid
 flowchart LR
-    Agent["Agent (any MCP client)"] -->|"tools/call"| Gateway
-
-    subgraph Gateway["The Guardian Gateway"]
-        Policy["Policy engine\n(deny-by-default)"]
-        Proxy["Proxy client"]
-        Scanner["Injection scanner\n(scans the RESPONSE)"]
-        Audit["Audit logger"]
+    Agent["Your agent"] -->|call| Policy
+    subgraph Guardian["The Guardian"]
+        Policy["Token, policy,<br>secrets, limits"]
+        Scanner["Scanner"]
+        Log[("Audit log")]
     end
-
-    Gateway -->|"if allowed"| Downstream["Real / mock downstream\nMCP server"]
-    Downstream -->|"response"| Scanner
-    Policy -.-> Audit
-    Scanner -.-> Audit
-    Audit --> DB[("SQLite\naudit.db")]
-
-    DB --> App["FastAPI + NiceGUI\n(single process)"]
-    App -->|"REST API"| API["/api/activity, /api/policies, /api/alerts"]
-    App -->|"dashboard"| UI["Activity, Alerts,\nPolicy editor, Scan-test"]
+    Policy -->|if allowed| Server["MCP servers"]
+    Server -->|reply| Scanner
+    Scanner -->|if clean| Agent
+    Policy -.-> Log
+    Scanner -.-> Log
+    Log --> Dashboard
 ```
 
-From the agent's side, The Guardian just *is* the MCP server it's talking to. Behind the scenes it's also an MCP client to the real tool servers, so nothing goes out or comes back without passing through policy and scanning first.
+## Does it work?
 
-## Running it
+I tested the scanner on 372 attacks and 2,224 harmless texts from public datasets, all kept out of
+training.
 
-**Locally (Python 3.11+):**
+| | Attacks caught | False alarms |
+|---|---|---|
+| Keyword rules alone | 12.9% | 0.0% |
+| **The Guardian** | **88.2%** | **2.2%** |
+
+Those attacks were new to it, but their *style* wasn't. When I hid a whole family of attacks during
+training, it caught between 0% and 75% of that family. So treat detection as the safety net and the
+access policy as the wall: an agent that was never given a way to send email can't be tricked into
+sending one. [The benchmark](docs/benchmark.md) has the full results, and you can re-run it.
+
+Scanning takes about a millisecond for a typical text. It happens on your machine, and no text
+leaves it.
+
+## Try it
+
+**See the dashboard** (Python 3.11 or later):
 
 ```bash
-pip install -e "./gateway[dev]"
-pip install -e "./app[dev]"
-
-pytest gateway/tests app/tests          # 72 tests, all green as of this writing
-ruff check gateway demo app
-mypy gateway/theguardian app/theguardian_app
-
-./demo/run_demo.sh                      # watch the injection get caught, step by step
-uvicorn theguardian_app.main:app --app-dir app   # dashboard at http://127.0.0.1:8000
+git clone https://github.com/divtandon/The-Guardian
+cd The-Guardian
+pip install ./gateway ./app
+GUARDIAN_DEMO=1 python -m uvicorn theguardian_app.main:app
 ```
 
-**Or with Docker, if you just want to see it running:**
+Open <http://127.0.0.1:8000>. In PowerShell, run `$env:GUARDIAN_DEMO = "1"` first, then the last
+line without its first word.
+
+**Protect a real folder** with the official MCP filesystem server, which also needs Node.js:
 
 ```bash
-docker compose up --build
-# dashboard:  http://127.0.0.1:8000
-# gateway:    http://127.0.0.1:8765/mcp  (streamable HTTP)
+guardian init my-gateway
+cd my-gateway
+guardian check                     # starts the servers and lists what each agent may use
+guardian run --agent my-agent      # what your app launches instead of the server itself
 ```
 
-Both containers point at the same `policy.yaml` (bind-mounted, not baked into either image) and the same SQLite audit log. I tested this specifically: edit an agent's policy from the dashboard while the gateway container is running, and it picks it up on the next call, no restart. That was one of the harder pieces to get right and I'm kind of proud of it.
+[Connect Claude Code, Claude Desktop, Cursor or your own agent](examples/clients/README.md), or
+[follow the filesystem example](examples/real-filesystem/README.md).
 
-## What's in here
+**Run the gateway and dashboard together** with Docker, or put the demo online:
+[docs/deploy.md](docs/deploy.md).
 
-- `gateway/`: the MCP gateway itself, policy engine, injection scanner, audit logger (`theguardian` package)
-- `app/`: the FastAPI + NiceGUI dashboard (`theguardian_app` package)
-- `demo/`: a mock downstream server and the staged injection scenario I use to show this actually works
-- `scripts/llm_judge_eval.py`: an optional side-by-side comparison of my heuristic scanner against an LLM judge, precision/recall and all
-- `docs/threat-model.md`: every scanner rule, why it exists, and what it maps to in OWASP's LLM Top 10
-- `docs/test-plan.md`: an honest accounting of what's tested and what still isn't
+## The policy
+
+```yaml
+agents:
+  research-agent:
+    allowed_servers:
+      - name: files
+        allowed_tools: [read_file, list_directory]
+        allowed_paths: ["/shared/**"]
+        max_calls_per_minute: 30
+default_policy: deny
+```
+
+Edit the file or use the dashboard. Changes apply on the next call, without a restart.
+
+![The dashboard overview: calls per hour, recently stopped calls, and activity for each agent.](docs/images/overview.png)
+
+*The demo dashboard. Its agents are invented, the text they read comes from public datasets, and
+the verdicts come from the real policy engine and scanner.*
 
 ## Where it stands
 
-All four phases from my original build plan (`PROJECT_SPEC.md` §11) are done:
+This is an early working prototype, built by one student. It has had no outside security audit, and
+nobody runs it in production yet. It can't see anything that goes around it, it only reads text, and
+it doesn't track where data came from. [The threat model](docs/threat-model.md) lists what it stops
+and what it doesn't.
 
-- [x] Phase 0: repo scaffold
-- [x] Phase 1: core proxy + policy engine
-- [x] Phase 2: injection scanner + audit log
-- [x] Phase 3: API + dashboard
-- [x] Phase 4: Docker, CI, demo, docs
+If you're putting agents to work, or you're responsible for keeping them in check, I'd like to hear
+what you need: [open an issue](https://github.com/divtandon/The-Guardian/issues).
 
-## Why it looks the way it does
+## Find your way around
 
-I didn't want this to be a tutorial clone of some gateway pattern I found online. Once the core spec was working, I went back through and made sure the harder design decisions actually reflected what I've learned at ASU so far, instead of just picking the first approach that worked:
+| | |
+|---|---|
+| [gateway/](gateway/) | The gateway and the `guardian` command |
+| [app/](app/) | The dashboard |
+| [benchmarks/](benchmarks/) | Dataset list, training and evaluation |
+| [examples/](examples/) | A real server to protect, and client setup |
+| [demo/](demo/) | A staged attack, step by step: `./demo/run_demo.sh` |
+| [docs/threat-model.md](docs/threat-model.md) | What it defends against, and what it doesn't |
+| [docs/test-plan.md](docs/test-plan.md) | What's tested, and what isn't |
+| [SECURITY.md](SECURITY.md) | Reporting a problem |
+| [docs/background.md](docs/background.md) | Who built this, and why |
 
-- **CSE 365 (Information Assurance), which runs on pwn.college**: this is the whole reason the project exists. The scanner and the threat model in `docs/threat-model.md` are basically me applying that class to a problem nobody assigned me.
-- **CSE 355 (Theory of Computation) and CSE 310 (Data Structures & Algorithms)**: the scanner's rules are, honestly, just finite-automaton pattern matching, and I wrote the doc to say that plainly instead of hiding it behind "AI security" language. Rules run in one pass per category, not a naive loop per rule.
-- **IEE 380 (Probability & Statistics)**: the risk score isn't a bag of if-statements. It's a noisy-OR combination of independent rule weights, which is a real way to combine weak evidence, not just clipping a sum at 1.0. `scripts/llm_judge_eval.py` reports precision and recall for the same reason, since that's the actual vocabulary for judging a classifier.
-- **FSE 294 (SQL) and CSE 412 (Databases)**: the audit log schema has real indices and isn't just a JSON blob dumped into a table.
-- **FSE 394 and DAT 301 (data analysis in Python and R)**: the dashboard's activity feed computes block-rate and top-denied-tools with actual SQL aggregation, not a Python loop pretending to be one.
-- **CSE 360 (Software Engineering)**: the whole thing was built one commit per unit, tests next to the code that needs them, CI on every single push. Not because a rubric said so, but because that's genuinely how I'd want to hand this off to someone.
-- **CSE 464 (Software QA and Testing), which I'm in right now**: `docs/test-plan.md` isn't just "we have tests." It splits black-box from white-box and says outright what isn't covered yet.
-- **CSE 330 (Operating Systems)**: Docker isn't just "it runs in a container" here; it's the actual process isolation boundary between the gateway and the dashboard, and I mean that specifically, not as a buzzword.
-- **CSE 301 (Computing Ethics)**: the "Responsible use" section in the threat model doc isn't boilerplate. I wrote it because a security tool that nobody can inspect isn't one you should trust, and I wanted that stated, not implied.
-- **CSE 471 (Intro AI), also in progress**: `scripts/llm_judge_eval.py` is me actually testing the assumption that a heuristic scanner is "good enough" against a real learned judge, instead of just asserting it.
-- **CSE 485 (Capstone), which starts for real this semester**: this is the bar I held the whole thing to, would I actually be comfortable showing this to a sponsor, not just turning it in.
-
-If you made it this far, thanks for reading. Open an issue or reach out if something looks off; I'd genuinely like to know.
+To work on it, install with `pip install -e "./gateway[dev]" -e "./app[dev]"` and run the checks in
+the [test plan](docs/test-plan.md).
