@@ -1,4 +1,4 @@
-import { api, h, verdict } from "../dom.js";
+import { api, explainer, h, verdict } from "../dom.js";
 
 const toast = document.getElementById("toast");
 const dialog = document.getElementById("receipt");
@@ -233,7 +233,8 @@ export async function policyView(root, session) {
   const editable = session.mode !== "demo";
   const agents = h("div");
   const refresh = async () => {
-    const entries = Object.entries((await api("/policies")).agents);
+    const policy = await api("/policies");
+    const entries = Object.entries(policy.agents);
     const actions = (id, rules) => [
       button("Edit", () => openEditor(id, rules, refresh), "small"),
       button("Remove", () => confirmRemoval(id, refresh), "small danger"),
@@ -241,6 +242,12 @@ export async function policyView(root, session) {
     agents.replaceChildren(
       ...entries.map(([id, rules]) => agentPanel(id, rules, editable && actions(id, rules))),
       entries.length ? "" : h("p", { class: "panel empty" }, "No agent has access yet, so every call is denied."),
+      h(
+        "details",
+        { class: "panel raw" },
+        h("summary", {}, "View the whole policy as JSON"),
+        h("pre", { tabindex: "0" }, JSON.stringify(policy, null, 2)),
+      ),
     );
     return entries;
   };
@@ -252,10 +259,15 @@ export async function policyView(root, session) {
       h(
         "div",
         {},
-        h("h1", {}, "Access policy"),
+        h("h1", {}, "Policy"),
         h("p", {}, "What each agent may use. Anything not listed here is denied.", !editable && " It's read-only in this demo."),
       ),
       editable && button("Add an agent", () => openEditor(null, null, refresh), "primary"),
+    ),
+    explainer(
+      "policy",
+      "This is the guest list. Each agent may use only the servers, tools and folders written next to its name, and everything else is refused. ",
+      "Even an agent that has been tricked can't do what it was never allowed to do.",
     ),
     h(
       "div",

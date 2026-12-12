@@ -1,4 +1,4 @@
-import { api, h, timeAgo } from "../dom.js";
+import { api, explainer, h, timeAgo } from "../dom.js";
 import { logTable } from "../receipt.js";
 
 const KINDS = ["allowed", "flagged", "blocked"]; // stacked from the bottom up
@@ -150,7 +150,7 @@ function legend() {
   return h("div", { class: "legend" }, [...KINDS].reverse().map((kind) => h("span", { class: kind }, NAMES[kind])));
 }
 
-export async function overviewView(root) {
+export async function overviewView(root, session) {
   const body = h("div");
   root.append(
     h(
@@ -159,9 +159,15 @@ export async function overviewView(root) {
       h(
         "div",
         {},
-        h("h1", {}, "The last 24 hours"),
-        h("p", {}, "What your agents did, and what The Guardian stopped."),
+        h("h1", {}, "Overview"),
+        h("p", {}, "What your agents did in the last 24 hours, and what The Guardian stopped."),
       ),
+    ),
+    explainer(
+      "overview",
+      "Each bar is an hour of your agents using tools. Red is what The Guardian refused, yellow is what it let through with a warning, and green went through untouched. ",
+      session.mode === "demo" &&
+        "In this demo the agents are invented, but the text they read comes from public datasets and the verdicts come from the real scanner.",
     ),
     body,
   );
@@ -185,7 +191,7 @@ export async function overviewView(root) {
             "div",
             { class: "panel-head" },
             h("h2", {}, "Recently stopped"),
-            h("a", { href: "/activity?decision=stopped" }, "See all"),
+            h("a", { href: "/alerts" }, "See all alerts"),
           ),
           recent.items.length
             ? logTable(recent.items)

@@ -49,6 +49,34 @@ export async function api(path, { method = "GET", body } = {}) {
   return data;
 }
 
+/** The "What am I looking at?" card. Closing it is remembered, so regulars see it once. */
+export function explainer(name, ...text) {
+  const key = `guardian-explainer-${name}`;
+  let closed = false;
+  try {
+    closed = localStorage.getItem(key) === "closed";
+  } catch {} // storage can be switched off; the card then just starts open
+  const bulb = "M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.7h6c0-.7.3-1.3.8-1.7A6.5 6.5 0 0 0 12 2.5z";
+  const card = h(
+    "details",
+    { class: "explainer", open: !closed },
+    h("summary", {}, h("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, h("path", { d: bulb })), "What am I looking at?"),
+    h("p", {}, text),
+  );
+  // saved on the click (the keyboard sends one too), before the card has changed
+  card.firstChild.addEventListener("click", () => {
+    try {
+      localStorage.setItem(key, card.open ? "closed" : "open");
+    } catch {}
+  });
+  return card;
+}
+
+export function tile(label, kind) {
+  const value = h("dd", {}, "–");
+  return { element: h("div", { class: `tile ${kind ?? ""}` }, h("dt", {}, label), value), value };
+}
+
 const ICONS = {
   blocked: "M4 4l8 8M12 4l-8 8",
   flagged: "M8 2.5v7M8 12.6v.9",

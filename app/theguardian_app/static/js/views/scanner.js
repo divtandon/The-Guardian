@@ -1,4 +1,4 @@
-import { h } from "../dom.js";
+import { explainer, h } from "../dom.js";
 import { startInspector } from "../inspector.js";
 
 export async function scannerView(root) {
@@ -17,9 +17,14 @@ export async function scannerView(root) {
       h(
         "div",
         {},
-        h("h1", {}, "Scanner"),
+        h("h1", {}, "Scan test"),
         h("p", {}, "Check any text exactly as the gateway checks a tool's reply. Pick a real example, or paste your own."),
       ),
+    ),
+    explainer(
+      "scanner",
+      "Attackers hide orders inside ordinary-looking text, hoping an AI will follow them. On the left is what a tool sent back. On the right is what your agent would get after The Guardian has read it first. ",
+      "The scanner isn't perfect, and the list includes one attack it misses and one harmless sentence it gets wrong.",
     ),
     h(
       "div",

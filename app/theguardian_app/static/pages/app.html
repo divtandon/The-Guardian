@@ -12,25 +12,42 @@
     <script type="module" src="/static/js/app.js"></script>
   </head>
   <body>
-    <div class="shell">
-      <header class="side">
-        <a class="brand" href="/">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-            <path d="M4 21V4M20 21V4M1.5 4h21M8 12h8" stroke-linecap="square" />
-          </svg>
-          The Guardian
+    <header class="bar">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z" stroke-linejoin="round" />
+        </svg>
+        THE GUARDIAN
+      </a>
+      <nav id="nav" aria-label="Dashboard">
+        <a href="/overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-3H4z" /></svg>
+          <span>Overview</span>
         </a>
-        <nav id="nav" aria-label="Dashboard">
-          <a href="/overview">Overview</a>
-          <a href="/activity">Activity</a>
-          <a href="/policies">Access policy</a>
-          <a href="/scan-test">Scanner</a>
-          <a href="/benchmark">Benchmark</a>
-        </nav>
-        <div id="account" class="account"></div>
-      </header>
-      <main id="view" tabindex="-1"></main>
-    </div>
+        <a href="/activity">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3 8 4-16 3 8h4" /></svg>
+          <span>Activity</span>
+        </a>
+        <a href="/alerts">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v4M12 17.4v.1" /></svg>
+          <span>Alerts</span>
+        </a>
+        <a href="/policies">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 15a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM9.8 12.2L20 2v4h-4" /></svg>
+          <span>Policy</span>
+        </a>
+        <a href="/scan-test">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21" /></svg>
+          <span>Scan test</span>
+        </a>
+        <a href="/benchmark">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M12 20V4M20 20v-7" /></svg>
+          <span>Benchmark</span>
+        </a>
+      </nav>
+      <div id="account" class="account"></div>
+    </header>
+    <main id="view" tabindex="-1"></main>
     <dialog id="receipt" aria-labelledby="receipt-title"></dialog>
     <div id="toast" role="status" hidden></div>
   </body>

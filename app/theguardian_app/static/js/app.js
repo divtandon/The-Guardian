@@ -2,6 +2,7 @@
 
 import { api, ApiError, h } from "./dom.js";
 import { activityView } from "./views/activity.js";
+import { alertsView } from "./views/alerts.js";
 import { benchmarkView } from "./views/benchmark.js";
 import { overviewView } from "./views/overview.js";
 import { policyView } from "./views/policy.js";
@@ -10,6 +11,7 @@ import { scannerView } from "./views/scanner.js";
 const VIEWS = {
   "/overview": overviewView,
   "/activity": activityView,
+  "/alerts": alertsView,
   "/policies": policyView,
   "/scan-test": scannerView,
   "/benchmark": benchmarkView,
@@ -21,7 +23,7 @@ let leave = null;
 function showAccount(session) {
   const account = document.getElementById("account");
   if (session.mode === "demo") {
-    account.append("Public demo. The agents are invented; the text they read comes from public datasets.");
+    account.append(h("span", { class: "tag" }, "Public demo"));
   } else if (session.mode === "password") {
     const signOut = async () => {
       await api("/logout", { method: "POST" });
@@ -29,7 +31,7 @@ function showAccount(session) {
     };
     account.append(h("button", { class: "button small", type: "button", onclick: signOut }, "Sign out"));
   } else {
-    account.append("Open to this computer only.");
+    account.append(h("span", { class: "tag" }, "This computer only"));
   }
 }
 
@@ -40,12 +42,12 @@ async function show(session) {
   for (const link of document.querySelectorAll("#nav a")) {
     if (link.getAttribute("href") === path) {
       link.setAttribute("aria-current", "page");
-      document.title = `${link.textContent} | The Guardian`;
+      document.title = `${link.textContent.trim()} | The Guardian`;
       link.parentElement.scrollLeft = link.offsetLeft - 60; // on a phone the menu scrolls sideways
     } else link.removeAttribute("aria-current");
   }
   // each view draws into its own element, so a slow one can't write over the next
-  const page = h("div");
+  const page = h("div", { class: "page" });
   root.replaceChildren(page);
   try {
     const cleanup = await VIEWS[path](page, session);

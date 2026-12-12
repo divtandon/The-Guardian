@@ -72,25 +72,40 @@ export function openReceipt(row) {
   dialog.showModal();
 }
 
+function risk(score) {
+  const value = Math.round(score * 100);
+  return h(
+    "span",
+    { class: "risk-bar", title: `Risk ${value} of 100` },
+    h("i", { style: { "--share": `${value}%` }, class: value >= 70 ? "high" : value >= 30 ? "middle" : "" }),
+    h("span", {}, String(value)),
+  );
+}
+
 export function logRow(row) {
   const when = new Date(row.timestamp * 1000);
   return h(
     "tr",
     { onclick: () => openReceipt(row) },
-    h("td", {}, h("button", { class: "open", type: "button", "aria-label": `Details of entry ${row.id}` }, verdict(row.decision))),
-    h("td", { class: "who" }, row.agent_id),
-    h("td", { class: "tool" }, h("span", { class: "mono" }, `${row.server_name}: ${row.tool_name}`)),
-    h("td", { class: "why" }, plainReason(row)),
     h(
       "td",
       { class: "when", title: when.toLocaleString() },
       when.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
     ),
+    h("td", { class: "who" }, row.agent_id),
+    h("td", { class: "tool" }, h("span", { class: "server" }, row.server_name), " ", h("span", { class: "mono" }, row.tool_name)),
+    h(
+      "td",
+      { class: "what" },
+      h("button", { class: "open", type: "button", "aria-label": `Details of entry ${row.id}` }, verdict(row.decision)),
+    ),
+    h("td", { class: "risk-cell" }, risk(row.risk_score)),
+    h("td", { class: "why" }, plainReason(row)),
   );
 }
 
 export function logTable(rows) {
-  const headings = ["Decision", "Agent", "Tool", "Why", "Time"].map((name) => h("th", { scope: "col" }, name));
+  const headings = ["Time", "Agent", "Tool", "Decision", "Risk", "Reason"].map((name) => h("th", { scope: "col" }, name));
   return h(
     "div",
     { class: "scroll" },

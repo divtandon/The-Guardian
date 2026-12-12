@@ -1,4 +1,5 @@
-import { api, h } from "../dom.js";
+import { analyzer } from "../analyzer.js";
+import { api, explainer, h, percent, tile } from "../dom.js";
 import { logRow, logTable } from "../receipt.js";
 
 const PAGE = 50;
@@ -42,6 +43,15 @@ export async function activityView(root) {
   );
   const list = h("section", { class: "panel" });
   const seal = h("p", { class: "seal" }, "Checking the log…");
+  const calls = tile("Calls logged");
+  const blocked = tile("Blocked", "blocked");
+  const flagged = tile("Flagged", "flagged");
+  const count = async () => {
+    const summary = await api("/activity/summary");
+    calls.value.textContent = summary.total_calls.toLocaleString();
+    blocked.value.textContent = percent(summary.block_rate);
+    flagged.value.textContent = percent(summary.flag_rate);
+  };
   root.append(
     h(
       "div",
@@ -50,10 +60,19 @@ export async function activityView(root) {
         "div",
         {},
         h("h1", {}, "Activity"),
-        h("p", {}, "Every tool call, newest first. Select one for the full record."),
+        h("p", {}, "Every tool call The Guardian has checked, most recent first."),
       ),
       seal,
     ),
+    explainer(
+      "activity",
+      "Think of this as a security guard's logbook. Every time an AI agent tries to use a tool, such as reading a file or searching the web, it's written down here. ",
+      "“Blocked” means The Guardian said no. “Flagged” means the agent got the reply with a warning, and someone should double-check it. Select any row for the full receipt.",
+    ),
+    h("dl", { class: "tiles" }, calls.element, blocked.element, flagged.element),
+    await analyzer(async (result) => {
+      if (result.logged) await Promise.all([load(), count(), showSeal(seal)]);
+    }),
     h("div", { class: "filters" }, search, decision, agent),
     list,
   );
@@ -111,7 +130,7 @@ export async function activityView(root) {
   });
   decision.addEventListener("change", load);
   agent.addEventListener("change", load);
-  await load();
+  await Promise.all([load(), count()]);
   showSeal(seal).catch(() => (seal.textContent = "The log couldn't be checked."));
   return () => clearTimeout(typing);
 }
