@@ -1,7 +1,15 @@
 import { api, h, percent } from "./dom.js";
+import { startHero } from "./hero.js";
 import { startInspector } from "./inspector.js";
 
 const byId = (id) => document.getElementById(id);
+
+// without WebGL the page keeps its still picture, set in landing.css
+try {
+  if (!startHero(byId("scene"))) byId("scene").classList.add("still");
+} catch {
+  byId("scene").classList.add("still");
+}
 
 function bar(label, share, muted) {
   return h(

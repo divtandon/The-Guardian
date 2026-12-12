@@ -1,95 +1,206 @@
 body {
   --gutter: clamp(18px, 4vw, 56px);
+  --wide: 1240px;
 }
-.top,
-main > section,
+main > section:not(.hero, .features),
 footer {
-  max-width: 1320px;
+  max-width: calc(var(--wide) + 2 * var(--gutter));
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
+html {
+  scroll-padding-top: 88px;
+}
 .top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding-block: 18px;
+  padding: 14px var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: rgb(10 10 10 / 0.8);
+  backdrop-filter: blur(10px);
 }
 .top nav {
   display: flex;
-  align-items: center;
-  gap: 26px;
+  gap: 30px;
   font-size: 15px;
 }
-.top nav a:not(.button) {
+.top nav a {
   color: var(--ink-2);
   text-decoration: none;
 }
-.top nav a:not(.button):hover {
+.top nav a:hover {
   color: var(--ink);
-  text-decoration: underline;
 }
 
 .hero {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  column-gap: clamp(24px, 5vw, 80px);
-  align-items: end;
-  padding-top: clamp(36px, 6vw, 76px);
-  padding-bottom: 36px;
+  align-items: center;
+  min-height: min(860px, calc(100svh - 64px));
+  padding: 64px max(var(--gutter), calc((100% - var(--wide)) / 2));
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.hero canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero canvas.still {
+  background: url("../images/shield.jpg") right center / cover;
+  opacity: 0.6;
+}
+.hero-words {
+  position: relative;
+  max-width: 650px;
+}
+.eyebrow {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 .hero h1 {
-  grid-row: span 2;
-  font-size: clamp(42px, 6.4vw, 88px);
-  font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.04em;
+  margin: 18px 0 22px;
+  font-size: clamp(38px, 5vw, 68px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
 }
-.hero p {
-  max-width: 30em;
-  font-size: clamp(17px, 1.4vw, 19px);
+.hero h1 em {
+  color: var(--accent);
+  font-style: normal;
+}
+.hero-words > p:not(.eyebrow) {
+  max-width: 33em;
   color: var(--ink-2);
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.6;
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 20px;
+  gap: 12px;
+  margin-top: 32px;
+}
+.actions .button {
+  min-height: 48px;
+  padding-inline: 24px;
 }
 
-.how {
-  padding-block: clamp(64px, 9vw, 120px) 0;
-}
 main h2 {
   font-size: clamp(27px, 3vw, 38px);
-  letter-spacing: -0.028em;
+  font-weight: 750;
+  letter-spacing: -0.025em;
 }
-.checks {
-  counter-reset: check;
+.lead {
+  max-width: 46em;
+  margin-top: 14px;
+  color: var(--ink-2);
+}
+.lead strong {
+  color: var(--ink);
+}
+.how,
+.try {
+  padding-top: clamp(64px, 8vw, 108px);
+}
+.steps {
+  counter-reset: step;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  margin-top: 34px;
-  border-top: 2px solid var(--ink);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 38px;
 }
-.checks li {
-  counter-increment: check;
-  padding: 18px 22px 0 0;
+.steps li {
+  counter-increment: step;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
 }
-.checks li::before {
-  content: counter(check);
-  display: block;
-  margin-bottom: 14px;
-  font-size: 15px;
-  font-weight: 600;
+/* a line joins the cards, because the three steps are one journey */
+.steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 41px;
+  width: 20px;
+  height: 2px;
+  background: var(--accent);
+}
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+}
+.steps h3 {
+  font-size: 20px;
+}
+.steps p {
+  margin: 10px 0 22px;
+  color: var(--ink-2);
+}
+.steps code {
+  margin-top: auto;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--ground);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.steps .stopped {
+  background: var(--stop-wash);
+  color: var(--stop);
+}
+.inspector {
+  margin-top: 32px;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: clamp(64px, 8vw, 108px);
+  padding-inline: max(0px, calc((100% - var(--wide)) / 2 - 28px));
+  border-block: 1px solid var(--line);
+  background: var(--sunken);
+}
+.features > div {
+  padding: 36px 28px 40px;
+}
+.features > div + div {
+  border-left: 1px solid var(--line);
+}
+.features svg {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 18px;
   color: var(--accent);
 }
-.checks h3 {
+.features h3 {
   font-size: 18px;
 }
-.checks p {
+.features p {
   margin-top: 8px;
-  font-size: 15px;
   color: var(--ink-2);
+  font-size: 15px;
 }
 
 .results {
@@ -143,7 +254,7 @@ main h2 {
   border-radius: 0 4px 4px 0;
 }
 .bar-row.muted .bar-fill {
-  background: var(--mark-allowed);
+  background: #6b6961;
 }
 
 .audiences {
@@ -178,8 +289,9 @@ main h2 {
 .terminal {
   padding: 24px 26px;
   border-radius: 10px;
-  background: #10201a;
-  color: #dcebe4;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
   font-size: 14px;
   line-height: 1.8;
   overflow-x: auto;
@@ -201,38 +313,57 @@ footer p {
 }
 
 @media (max-width: 960px) {
-  .hero,
   .results,
   .start {
     grid-template-columns: minmax(0, 1fr);
   }
-  .hero h1 {
-    margin-bottom: 20px;
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .checks {
-    grid-template-columns: minmax(0, 1fr);
-    border-top: 0;
+  .features > div:nth-child(3) {
+    border-left: 0;
   }
-  .checks li {
-    display: grid;
-    grid-template-columns: 32px minmax(0, 1fr);
-    padding: 16px 0;
+  .features > div:nth-child(n + 3) {
     border-top: 1px solid var(--line);
   }
-  .checks li::before {
-    grid-row: span 2;
-    margin: 0;
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .steps li:not(:last-child)::after {
+    left: 41px;
+    top: 100%;
+    width: 2px;
+    height: 20px;
+  }
+}
+/* the shield moves above the words, so they need room below it */
+@media (max-width: 880px) {
+  .hero {
+    align-items: end;
+    min-height: min(900px, calc(100svh - 62px));
+    padding-block: 290px 44px;
+  }
+}
+@media (max-width: 800px) {
+  .top nav {
+    display: none;
   }
 }
 @media (max-width: 680px) {
-  .top nav a:not(.button) {
-    display: none;
-  }
   .audiences {
     grid-template-columns: minmax(0, 1fr);
   }
   .terminal {
     padding: 18px;
     font-size: 12.5px;
+  }
+}
+@media (max-width: 520px) {
+  .features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .features > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--line);
   }
 }
