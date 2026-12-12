@@ -35,7 +35,8 @@ def login(body: Login, request: Request, response: Response) -> dict[str, bool]:
         max_age=access.SESSION_SECONDS,
         httponly=True,
         samesite="strict",
-        secure=request.url.scheme == "https",
+        # behind a proxy that handles HTTPS, only this header knows the visitor used it
+        secure="https" in (request.url.scheme, request.headers.get("x-forwarded-proto")),
     )
     return {"ok": True}
 

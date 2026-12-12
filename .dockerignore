@@ -1,0 +1,9 @@
+# send only what the images need
+*
+!gateway/pyproject.toml
+!gateway/theguardian
+!app/pyproject.toml
+!app/theguardian_app
+**/__pycache__
+**/*.db
+**/*.db-*
