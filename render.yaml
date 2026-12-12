@@ -1,0 +1,13 @@
+# A free, public, read-only demo on Render: https://render.com/docs/blueprint-spec
+# In Render, choose New > Blueprint and pick this repository.
+services:
+  - type: web
+    name: the-guardian
+    runtime: docker
+    plan: free
+    dockerfilePath: ./app/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: GUARDIAN_DEMO
+        value: "1"
