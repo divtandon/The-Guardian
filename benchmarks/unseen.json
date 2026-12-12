@@ -1,0 +1,18 @@
+{
+  "deepset": {
+    "attacks": 203,
+    "caught": 0.2217
+  },
+  "gandalf": {
+    "attacks": 777,
+    "caught": 0.7503
+  },
+  "injecagent": {
+    "attacks": 495,
+    "caught": 0.0
+  },
+  "llmail": {
+    "attacks": 531,
+    "caught": 0.0791
+  }
+}

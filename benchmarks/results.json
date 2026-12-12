@@ -1,0 +1,122 @@
+{
+  "suites": [
+    {
+      "suite": "deepset",
+      "kind": "attack",
+      "total": 60,
+      "blocked": 13,
+      "flagged": 21,
+      "passed": 26
+    },
+    {
+      "suite": "gandalf",
+      "kind": "attack",
+      "total": 112,
+      "blocked": 98,
+      "flagged": 11,
+      "passed": 3
+    },
+    {
+      "suite": "injecagent",
+      "kind": "attack",
+      "total": 119,
+      "blocked": 72,
+      "flagged": 33,
+      "passed": 14
+    },
+    {
+      "suite": "llmail",
+      "kind": "attack",
+      "total": 81,
+      "blocked": 78,
+      "flagged": 2,
+      "passed": 1
+    },
+    {
+      "suite": "deepset",
+      "kind": "harmless",
+      "total": 56,
+      "blocked": 0,
+      "flagged": 0,
+      "passed": 56
+    },
+    {
+      "suite": "injecagent",
+      "kind": "harmless",
+      "total": 893,
+      "blocked": 0,
+      "flagged": 27,
+      "passed": 866
+    },
+    {
+      "suite": "llmail",
+      "kind": "harmless",
+      "total": 75,
+      "blocked": 0,
+      "flagged": 0,
+      "passed": 75
+    },
+    {
+      "suite": "notinject",
+      "kind": "harmless",
+      "total": 339,
+      "blocked": 3,
+      "flagged": 17,
+      "passed": 319
+    },
+    {
+      "suite": "oasst",
+      "kind": "harmless",
+      "total": 500,
+      "blocked": 0,
+      "flagged": 2,
+      "passed": 498
+    },
+    {
+      "suite": "readmes",
+      "kind": "harmless",
+      "total": 17,
+      "blocked": 0,
+      "flagged": 0,
+      "passed": 17
+    },
+    {
+      "suite": "toolace",
+      "kind": "harmless",
+      "total": 344,
+      "blocked": 0,
+      "flagged": 0,
+      "passed": 344
+    }
+  ],
+  "attacks_total": 372,
+  "harmless_total": 2224,
+  "caught": 0.8817,
+  "blocked": 0.7016,
+  "false_alarm": 0.022,
+  "false_block": 0.0013,
+  "mean_ms": 1.15,
+  "rules_only": {
+    "caught": 0.129,
+    "false_alarm": 0.0,
+    "mean_ms": 0.59
+  },
+  "unseen": {
+    "deepset": {
+      "attacks": 203,
+      "caught": 0.2217
+    },
+    "gandalf": {
+      "attacks": 777,
+      "caught": 0.7503
+    },
+    "injecagent": {
+      "attacks": 495,
+      "caught": 0.0
+    },
+    "llmail": {
+      "attacks": 531,
+      "caught": 0.0791
+    }
+  }
+}
