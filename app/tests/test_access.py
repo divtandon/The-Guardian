@@ -104,3 +104,8 @@ def test_every_response_carries_the_security_headers(client: TestClient) -> None
         policy = response.headers["content-security-policy"]
         assert "script-src 'self'" in policy and "unsafe" not in policy
         assert response.headers["x-content-type-options"] == "nosniff"
+
+
+def test_uptime_monitors_can_ask_for_headers_only(client: TestClient) -> None:
+    for path in ("/", "/overview", "/login", "/api/health"):
+        assert client.head(path).status_code == 200

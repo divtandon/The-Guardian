@@ -80,7 +80,7 @@ for module in (session, activity, alerts, policies, scanning):
     app.include_router(module.router)
 
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
@@ -89,21 +89,21 @@ def _page(name: str) -> FileResponse:
     return FileResponse(STATIC / "pages" / name, media_type="text/html")
 
 
-@app.get("/", include_in_schema=False)
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
 def landing() -> FileResponse:
     return _page("landing.html")
 
 
-@app.get("/login", include_in_schema=False)
+@app.api_route("/login", methods=["GET", "HEAD"], include_in_schema=False)
 def login() -> FileResponse:
     return _page("login.html")
 
 
-@app.get("/overview", include_in_schema=False)
-@app.get("/activity", include_in_schema=False)
-@app.get("/policies", include_in_schema=False)
-@app.get("/scan-test", include_in_schema=False)
-@app.get("/benchmark", include_in_schema=False)
+@app.api_route("/overview", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/activity", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/policies", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/scan-test", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/benchmark", methods=["GET", "HEAD"], include_in_schema=False)
 def dashboard() -> FileResponse:
     """One page; app.js shows the view that matches the address."""
     return _page("app.html")
