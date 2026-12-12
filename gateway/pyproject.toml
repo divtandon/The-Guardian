@@ -1,6 +1,6 @@
 [project]
 name = "theguardian-gateway"
-version = "0.1.0"
+version = "0.2.0"
 description = "The Guardian MCP gateway: policy engine, injection scanner, proxy, and audit logging"
 requires-python = ">=3.11"
 dependencies = [
@@ -9,6 +9,9 @@ dependencies = [
     "pyyaml>=6",
     "uvicorn[standard]>=0.30",
 ]
+
+[project.scripts]
+guardian = "theguardian.cli:main"
 
 [project.optional-dependencies]
 dev = [
