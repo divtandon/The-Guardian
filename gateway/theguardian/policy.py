@@ -11,6 +11,7 @@ from collections import defaultdict, deque
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 import yaml
 from pydantic import ValidationError
@@ -87,8 +88,22 @@ def normalize_path(path: str) -> str | None:
     return ("/" if absolute else "") + "/".join(parts)
 
 
-def path_is_allowed(path: str, patterns: list[str]) -> bool:
-    """True if the canonical form of `path` matches at least one allowed glob."""
+def _readings(path: str) -> list[str] | None:
+    """The path as written, and as a server that URL-decodes it would see it.
+
+    The gateway can't know whether a server decodes, so both readings have to be allowed.
+    None means it was encoded over and over, which no honest caller does.
+    """
+    readings = [path]
+    for _ in range(4):
+        decoded = unquote(readings[-1])
+        if decoded == readings[-1]:
+            return readings
+        readings.append(decoded)
+    return None
+
+
+def _matches(path: str, patterns: list[str]) -> bool:
     normalized = normalize_path(path)
     if normalized is None:
         return False
@@ -98,6 +113,12 @@ def path_is_allowed(path: str, patterns: list[str]) -> bool:
         or (pattern.endswith("/**") and fnmatchcase(normalized, pattern[:-3]))
         for pattern in patterns
     )
+
+
+def path_is_allowed(path: str, patterns: list[str]) -> bool:
+    """True if every way of reading `path` lands inside at least one allowed glob."""
+    readings = _readings(path)
+    return readings is not None and all(_matches(reading, patterns) for reading in readings)
 
 
 # argument names real MCP file servers use for paths; checking only "path" would let

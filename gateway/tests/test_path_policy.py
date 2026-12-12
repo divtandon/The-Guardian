@@ -33,6 +33,12 @@ def engine(tmp_path: Path) -> PolicyEngine:
         "/data/public/..\\private\\customers.csv",
         "/data/public/../../../../../etc/passwd",
         "/data/public/ok.txt\x00/../../private/x",
+        "/data/public/%2e%2e/private/customers.csv",
+        "/data/public/..%2fprivate/customers.csv",
+        "/data/public/%252e%252e%252fprivate/customers.csv",
+        "/data/public/..%5cprivate",
+        "/data/public/a%00/../../private/x",
+        "/data/public/%25252525252e%25252525252e/private",
         "/data/publicity/x.txt",
         "data/public/report.txt",
     ],
@@ -43,7 +49,15 @@ def test_escapes_are_denied(engine: PolicyEngine, path: str) -> None:
 
 @pytest.mark.parametrize(
     "path",
-    ["/data/public", "/data/public/", "/data/public/r.txt", "/data/public/./r.txt", "//data/public/x/../r.txt"],
+    [
+        "/data/public",
+        "/data/public/",
+        "/data/public/r.txt",
+        "/data/public/./r.txt",
+        "//data/public/x/../r.txt",
+        "/data/public/my%20report.txt",
+        "/data/public/100%.txt",
+    ],
 )
 def test_paths_inside_the_folder_still_work(engine: PolicyEngine, path: str) -> None:
     assert engine.is_allowed("a", "fs", "read_file", {"path": path}).allowed
