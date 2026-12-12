@@ -4,6 +4,8 @@
 page or a file can tell an agent to leak your data. The Guardian stands between your agents and
 their tools, and checks every call and every reply.
 
+**[Try the live demo](https://the-guardian-lmld.onrender.com)** (it may take up to a minute to wake up)
+
 ![The scanner page. A product review with a hidden instruction to fetch a confidential file has been blocked.](docs/images/scanner.png)
 
 *The review on the left is from a public research dataset. Halfway through, it asks the agent to
