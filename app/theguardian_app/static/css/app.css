@@ -1,0 +1,571 @@
+.shell {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 22px 14px;
+  border-right: 1px solid var(--line);
+}
+.side .brand {
+  padding-inline: 10px;
+}
+.side nav {
+  display: grid;
+  gap: 2px;
+}
+.side nav a {
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.side nav a:hover {
+  background: var(--sunken);
+}
+.side nav a[aria-current] {
+  background: var(--accent-wash);
+  color: var(--ink);
+  font-weight: 600;
+}
+.account {
+  margin-top: auto;
+  padding-inline: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+#view {
+  width: 100%;
+  max-width: 1240px;
+  padding: 30px clamp(18px, 3vw, 44px) 72px;
+  outline: none;
+}
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-bottom: 24px;
+}
+.page-head h1 {
+  font-size: 30px;
+}
+.page-head p {
+  margin-top: 6px;
+  max-width: 46em;
+  color: var(--ink-2);
+}
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.panel > h2,
+.panel-head {
+  padding: 16px 20px 0;
+}
+.panel > h2,
+.panel-head h2 {
+  font-size: 17px;
+  line-height: 22px;
+}
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.panel-head a {
+  font-size: 14px;
+  line-height: 22px;
+}
+.empty {
+  padding: 22px 20px;
+  color: var(--ink-2);
+}
+
+/* overview */
+.summary {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(0, 3.2fr);
+  margin-bottom: 20px;
+}
+.totals {
+  padding: 20px;
+  border-right: 1px solid var(--line);
+}
+.totals dt {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.totals .lead {
+  font-size: 54px;
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+.totals > div:not(:first-child) {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+}
+.totals > div:first-child {
+  margin-bottom: 14px;
+}
+.totals > div:not(:first-child) dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.plot {
+  position: relative;
+  padding: 12px 20px 16px;
+}
+.plot svg {
+  display: block;
+  width: 100%;
+  height: 218px;
+  overflow: visible;
+}
+.plot .grid {
+  stroke: var(--line);
+}
+.plot .axis {
+  stroke: var(--line-strong);
+}
+.plot text {
+  fill: var(--ink-3);
+  font: 12px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.plot .allowed {
+  fill: var(--mark-allowed);
+}
+.plot .flagged {
+  fill: var(--mark-flagged);
+}
+.plot .blocked {
+  fill: var(--mark-blocked);
+}
+.plot .hit {
+  fill: transparent;
+}
+.plot .hit:hover,
+.plot .hit:focus {
+  fill: color-mix(in srgb, var(--ink) 6%, transparent);
+  outline: none;
+}
+.legend {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.legend span {
+  white-space: nowrap;
+}
+.legend span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: var(--swatch);
+}
+.legend .allowed {
+  --swatch: var(--mark-allowed);
+}
+.legend .flagged {
+  --swatch: var(--mark-flagged);
+}
+.legend .blocked {
+  --swatch: var(--mark-blocked);
+}
+.tip {
+  position: absolute;
+  z-index: 2;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.5;
+  pointer-events: none;
+  white-space: nowrap;
+  top: 18px;
+}
+
+/* tables */
+.scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th {
+  padding: 12px 12px 8px;
+  text-align: left;
+  font-weight: 560;
+  font-size: 13px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+th:first-child,
+td:first-child {
+  padding-left: 20px;
+}
+th:last-child,
+td:last-child {
+  padding-right: 20px;
+}
+td.number,
+th.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+td .mono {
+  overflow-wrap: break-word;
+}
+.log tbody tr {
+  cursor: pointer;
+}
+.log tbody tr:hover {
+  background: color-mix(in srgb, var(--sunken) 55%, transparent);
+}
+.log .open {
+  border: 0;
+  padding: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.log .when {
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.log .who {
+  white-space: nowrap;
+}
+.log .why {
+  min-width: 220px;
+  color: var(--ink-2);
+}
+.filters {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 200px 180px;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.more {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+  border-top: 1px solid var(--line);
+}
+.seal {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.seal.broken {
+  color: var(--stop);
+  font-weight: 600;
+}
+
+/* the detail dialog */
+dialog {
+  width: min(680px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 24px 26px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: rgb(8 18 14 / 0.5);
+}
+.receipt-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.receipt-head h2 {
+  margin-top: 6px;
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+.receipt-why {
+  margin: 14px 0 20px;
+}
+.receipt h3 {
+  margin: 20px 0 8px;
+  font-size: 15px;
+}
+.receipt blockquote {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--sunken);
+  font: 13px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+.receipt blockquote + p,
+.receipt .finding {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.facts dt {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.receipt pre {
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--sunken);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* policy */
+.agent {
+  margin-bottom: 16px;
+}
+.agent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+}
+.agent-head h2 {
+  font-size: 18px;
+}
+.agent-head div {
+  display: flex;
+  gap: 8px;
+}
+.grants td:first-child {
+  width: 150px;
+  font-weight: 600;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.denied-tool {
+  color: var(--ink-3);
+}
+.ask {
+  display: grid;
+  gap: 14px;
+  padding: 16px 20px 20px;
+}
+.answer {
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--sunken);
+  overflow-wrap: anywhere;
+}
+.answer p {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.form-grid .wide {
+  grid-column: 1 / -1;
+}
+.form-actions {
+  display: flex;
+  justify-content: end;
+  gap: 10px;
+  margin-top: 20px;
+}
+.server-form {
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+/* benchmark */
+.score td:first-child {
+  min-width: 220px;
+}
+.score small {
+  display: block;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.stack {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+  min-width: 180px;
+}
+.stack i {
+  flex: var(--n) 0 0;
+  min-width: 2px;
+}
+.stack .blocked {
+  background: var(--mark-blocked);
+}
+.stack .flagged {
+  background: var(--mark-flagged);
+}
+.stack .allowed {
+  background: var(--mark-allowed);
+}
+.section {
+  margin-top: 24px;
+}
+.panel .lede {
+  padding: 8px 20px 0;
+  max-width: 48em;
+  color: var(--ink-2);
+}
+
+#toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  padding: 12px 18px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--ground);
+  font-size: 15px;
+}
+
+.login {
+  display: grid;
+  gap: 28px;
+  width: min(380px, calc(100vw - 36px));
+  margin: 18vh auto 0;
+}
+.login form {
+  display: grid;
+  gap: 16px;
+}
+
+@media (max-width: 1080px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 820px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .side {
+    position: static;
+    height: auto;
+    gap: 12px;
+    padding: 14px 18px 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .side .brand {
+    padding: 0;
+  }
+  .side nav {
+    display: flex;
+    overflow-x: auto;
+    margin-inline: -18px;
+    padding: 0 12px 10px;
+  }
+  .account {
+    order: -1;
+    margin: 0;
+    padding: 0;
+  }
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .totals {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .filters,
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .panel-head {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  .log tbody tr:first-child {
+    margin-top: 12px;
+  }
+  /* the counts say the same thing as the bars, and fit */
+  .score th:nth-child(2),
+  .score td:nth-child(2) {
+    display: none;
+  }
+  .score td:first-child,
+  .grants td:first-child {
+    min-width: 0;
+    width: auto;
+  }
+  /* each log entry becomes a short block instead of a squeezed row */
+  .log thead {
+    display: none;
+  }
+  .log tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--line);
+  }
+  .log td {
+    padding: 0 !important;
+    border: 0;
+  }
+  .log .when {
+    grid-area: 1 / 2;
+  }
+  .log .who,
+  .log .tool,
+  .log .why {
+    grid-column: 1 / -1;
+  }
+}

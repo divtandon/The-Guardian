@@ -1,15 +1,83 @@
-from fastapi import FastAPI
-from nicegui import ui
+"""The dashboard service: a REST API, plus static pages that are its only client."""
 
-from theguardian_app.routers import activity, alerts, policies
-from theguardian_app.ui import activity_page, alerts_page, policy_page, scan_test_page  # noqa: F401
-from theguardian_app.ui.landing import HERO_HTML, HERO_SCRIPT
-from theguardian_app.ui.theme import apply_theme
+from __future__ import annotations
 
-app = FastAPI(title="The Guardian")
-app.include_router(activity.router)
-app.include_router(alerts.router)
-app.include_router(policies.router)
+import asyncio
+import logging
+import tempfile
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+
+from theguardian_app import __version__, access, db
+from theguardian_app.demo_data import build_demo
+from theguardian_app.routers import activity, alerts, policies, scanning, session
+
+STATIC = Path(__file__).parent / "static"
+DEMO_REFRESH_SECONDS = 6 * 60 * 60
+
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self';"
+        " img-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none';"
+        " frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Opener-Policy": "same-origin",
+}
+
+logger = logging.getLogger("theguardian.app")
+
+
+def _load_demo() -> None:
+    folder = Path(tempfile.mkdtemp(prefix="guardian-demo-"))
+    db.DEFAULT_DB_PATH, policies.DEFAULT_POLICY_PATH = build_demo(folder)
+
+
+async def _keep_demo_fresh() -> None:
+    """The demo shows "the last 24 hours", so it is rebuilt before it goes stale."""
+    while True:
+        await asyncio.sleep(DEMO_REFRESH_SECONDS)
+        try:
+            await asyncio.to_thread(_load_demo)
+        except Exception:
+            logger.exception("couldn't rebuild the demo data; keeping the old set")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    if access.mode() != "demo":
+        yield
+        return
+    await asyncio.to_thread(_load_demo)
+    refresher = asyncio.create_task(_keep_demo_fresh())
+    yield
+    refresher.cancel()
+
+
+app = FastAPI(title="The Guardian", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None)
+
+
+@app.middleware("http")
+async def guard(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    response = access.refuse(request) or await call_next(request)
+    response.headers.update(SECURITY_HEADERS)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    else:
+        response.headers["Cache-Control"] = "no-cache"  # revalidate, so updates show up
+    return response
+
+
+for module in (session, activity, alerts, policies, scanning):
+    app.include_router(module.router)
 
 
 @app.get("/api/health")
@@ -17,18 +85,33 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@ui.page("/")
-def home() -> None:
-    apply_theme()
-    # NiceGUI's .nicegui-content wrapper is `display: flex; flex-direction: column;
-    # align-items: flex-start` (see nicegui/static/nicegui.css) — flex-start means
-    # children shrink to their own content width instead of stretching, which is
-    # what squeezed the hero into a narrow column no matter what width the hero's
-    # own CSS asked for. `align-items: stretch` is the actual fix; p-0/gap-0 just
-    # removes the default padding for a true edge-to-edge look.
-    ui.query(".nicegui-content").classes("p-0 gap-0").style("align-items: stretch")
-    ui.html(HERO_HTML, sanitize=False)
-    ui.add_body_html(HERO_SCRIPT)
+def _page(name: str) -> FileResponse:
+    return FileResponse(STATIC / "pages" / name, media_type="text/html")
 
 
-ui.run_with(app, title="The Guardian", mount_path="/")
+@app.get("/", include_in_schema=False)
+def landing() -> FileResponse:
+    return _page("landing.html")
+
+
+@app.get("/login", include_in_schema=False)
+def login() -> FileResponse:
+    return _page("login.html")
+
+
+@app.get("/overview", include_in_schema=False)
+@app.get("/activity", include_in_schema=False)
+@app.get("/policies", include_in_schema=False)
+@app.get("/scan-test", include_in_schema=False)
+@app.get("/benchmark", include_in_schema=False)
+def dashboard() -> FileResponse:
+    """One page; app.js shows the view that matches the address."""
+    return _page("app.html")
+
+
+@app.get("/alerts", include_in_schema=False)
+def old_alerts_page() -> RedirectResponse:
+    return RedirectResponse("/activity?decision=stopped")
+
+
+app.mount("/static", StaticFiles(directory=STATIC), name="static")

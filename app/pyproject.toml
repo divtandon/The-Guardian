@@ -1,12 +1,11 @@
 [project]
 name = "theguardian-app"
-version = "0.1.0"
-description = "The Guardian dashboard: FastAPI REST API + NiceGUI monitoring UI"
+version = "0.2.0"
+description = "The Guardian dashboard: a FastAPI API and a web interface with no build step"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
-    "nicegui>=2.0",
     "pyyaml>=6",
 ]
 

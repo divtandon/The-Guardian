@@ -1,0 +1,201 @@
+/* The live "what the tool returned / what the agent receives" view. */
+
+.inspector {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr) minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.examples {
+  padding: 12px;
+  border-right: 1px solid var(--line);
+  background: var(--sunken);
+}
+.examples .group {
+  padding: 8px 10px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.examples li:not(:first-child).group {
+  margin-top: 10px;
+}
+.examples button {
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.examples button:hover {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+.examples button[aria-current] {
+  background: var(--surface);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px 20px;
+}
+.pane + .pane {
+  border-left: 1px solid var(--line);
+}
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  margin-bottom: 12px;
+}
+.pane-head h3 {
+  font-size: 16px;
+}
+.inspector pre,
+.inspector textarea {
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.source,
+.inspector textarea {
+  flex: 1;
+  min-height: 300px;
+  max-height: 430px;
+  overflow: auto;
+}
+.inspector textarea {
+  padding: 10px;
+}
+.origin {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.result-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.result-head .verdict {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.result-head .verdict svg {
+  width: 20px;
+  height: 20px;
+}
+.risk {
+  font-size: 14px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.outcome {
+  margin: 4px 0 14px;
+  color: var(--ink-2);
+}
+.result pre {
+  max-height: 210px;
+  overflow: auto;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
+.result.blocked pre {
+  background: var(--stop-wash);
+}
+.result .notice {
+  color: var(--hold);
+}
+.remark {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--hold-wash);
+  font-size: 15px;
+}
+.reasons {
+  margin-top: 14px;
+  display: grid;
+  gap: 4px;
+}
+.reasons li {
+  padding-left: 18px;
+  position: relative;
+}
+.reasons li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 8px;
+  height: 2px;
+  background: var(--ink-3);
+}
+.aside {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+[aria-busy="true"] {
+  opacity: 0.55;
+}
+
+@media (max-width: 1000px) {
+  .inspector {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .examples {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .examples li:not(:first-child).group {
+    margin-top: 0;
+  }
+  .examples .group,
+  .examples button {
+    white-space: nowrap;
+    padding: 8px 12px;
+  }
+  .examples button[aria-current] {
+    box-shadow: inset 0 -3px 0 var(--accent);
+  }
+}
+@media (max-width: 680px) {
+  .inspector {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pane {
+    padding: 16px;
+  }
+  .pane + .pane {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .source,
+  .inspector textarea {
+    min-height: 0;
+    max-height: 260px;
+  }
+  .inspector textarea {
+    min-height: 200px;
+  }
+}

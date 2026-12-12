@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in to The Guardian</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/css/base.css" />
+    <link rel="stylesheet" href="/static/css/app.css" />
+    <script type="module" src="/static/js/login.js"></script>
+  </head>
+  <body>
+    <main class="login">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <path d="M4 21V4M20 21V4M1.5 4h21M8 12h8" stroke-linecap="square" />
+        </svg>
+        The Guardian
+      </a>
+      <form id="form">
+        <label class="field">
+          Admin password
+          <input id="password" type="password" autocomplete="current-password" required autofocus />
+          <small>The value of GUARDIAN_ADMIN_TOKEN on the server.</small>
+        </label>
+        <p id="error" class="error-text" role="alert" hidden></p>
+        <button class="button primary" type="submit">Sign in</button>
+      </form>
+    </main>
+  </body>
+</html>

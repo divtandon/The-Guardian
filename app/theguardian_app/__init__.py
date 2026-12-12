@@ -1,3 +1,3 @@
-"""The Guardian dashboard: FastAPI REST API + NiceGUI monitoring UI."""
+"""The Guardian dashboard: a REST API and the web pages that use it."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

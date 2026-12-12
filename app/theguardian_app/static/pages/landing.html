@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Guardian: a checkpoint between AI agents and their tools</title>
+    <meta
+      name="description"
+      content="The Guardian checks every tool call an AI agent makes and every response it gets back, so a sentence planted in a document can't turn the agent against you."
+    />
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/css/base.css" />
+    <link rel="stylesheet" href="/static/css/inspector.css" />
+    <link rel="stylesheet" href="/static/css/landing.css" />
+    <script type="module" src="/static/js/landing.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <path d="M4 21V4M20 21V4M1.5 4h21M8 12h8" stroke-linecap="square" />
+        </svg>
+        The Guardian
+      </a>
+      <nav aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#results">Results</a>
+        <a href="#start">Get started</a>
+        <a class="button small" href="/overview">Open dashboard</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>AI agents believe what they read.</h1>
+        <p>
+          One sentence hidden in an email or a web page can tell an agent to leak your files. The
+          Guardian stands between your agents and their tools, and checks every call and every reply.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="#try">Try a real attack</a>
+          <a class="button" href="https://github.com/divtandon/The-Guardian">View the code</a>
+        </div>
+      </section>
+
+      <section class="try" id="try" aria-labelledby="try-title">
+        <h2 id="try-title" class="visually-hidden">Try it on real text</h2>
+        <div class="inspector">
+          <ul class="examples" id="examples" aria-label="Examples"></ul>
+          <div class="pane">
+            <div class="pane-head">
+              <h3>What the tool returned</h3>
+              <button class="button small" id="edit" type="button">Edit the text</button>
+            </div>
+            <pre id="source" class="source" tabindex="0"></pre>
+            <textarea id="editor" maxlength="20000" aria-label="Text to check" hidden></textarea>
+            <p id="origin" class="origin"></p>
+          </div>
+          <div class="pane">
+            <div class="pane-head"><h3>What your agent receives</h3></div>
+            <div id="result" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="how" id="how">
+        <h2>Five checks on every call</h2>
+        <ol class="checks">
+          <li>
+            <h3>Who is asking?</h3>
+            <p>Each agent has its own token, so one agent can't borrow another's access.</p>
+          </li>
+          <li>
+            <h3>Is it allowed?</h3>
+            <p>Anything you haven't granted is denied. Agents aren't even shown tools they can't use.</p>
+          </li>
+          <li>
+            <h3>Is a secret leaving?</h3>
+            <p>Calls that carry an API key or private key are stopped before they reach the tool.</p>
+          </li>
+          <li>
+            <h3>What came back?</h3>
+            <p>Replies are scanned for planted instructions, including encoded and invisible ones.</p>
+          </li>
+          <li>
+            <h3>Is it on record?</h3>
+            <p>Every decision is logged with its reason, in a log that shows if anyone edits it.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="results" id="results">
+        <div>
+          <h2>Tested on attacks kept out of training</h2>
+          <p>
+            We ran <span id="attack-count">372</span> held-out attacks and
+            <span id="harmless-count">2,224</span> harmless texts from public research datasets
+            through the scanner.
+          </p>
+          <div id="catch-chart" class="chart"></div>
+        </div>
+        <div class="limits">
+          <h3>And where it fails</h3>
+          <p>
+            Those attacks were new, but their style wasn't. When we hid a whole family of attacks
+            during training, the scanner caught between <strong id="unseen-low">0%</strong> and
+            <strong id="unseen-high">75%</strong> of it.
+          </p>
+          <p>
+            So detection is the safety net, and the access policy is the wall. An agent that was never
+            given a way to send email can't be tricked into sending one.
+          </p>
+          <p><a href="/benchmark">See the full results</a></p>
+        </div>
+      </section>
+
+      <section class="audiences">
+        <div>
+          <h2>If you build agents</h2>
+          <ul>
+            <li>Works with MCP servers, local or remote. Your agent connects to The Guardian instead of to them.</li>
+            <li>Two short files to set up. Policy edits apply on the next call, without a restart.</li>
+            <li>Scanning happens on your machine in about a millisecond. No text leaves it.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>If you keep them in check</h2>
+          <ul>
+            <li>One place to see which agent used which tool, and what was refused.</li>
+            <li>API keys, password fields and email addresses are masked before anything is logged.</li>
+            <li>Every rule and every test result is published, so you can check our work.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="start" id="start">
+        <div>
+          <h2>Running in a few minutes</h2>
+          <p>
+            You need Python 3.11 or later. The starter configuration protects a local folder using the
+            official MCP filesystem server, which also needs Node.js.
+          </p>
+          <p>
+            <a href="https://github.com/divtandon/The-Guardian/tree/main/examples/clients"
+              >Connect Claude Code, Claude Desktop, Cursor or your own agent</a
+            >
+          </p>
+        </div>
+        <pre class="terminal" tabindex="0"><code>git clone https://github.com/divtandon/The-Guardian
+cd The-Guardian
+pip install ./gateway
+
+guardian init my-gateway
+cd my-gateway
+guardian check
+guardian run --agent my-agent</code></pre>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        The Guardian is an early working prototype built by Divyanshu Tandon, a computer science
+        student at Arizona State University. It hasn't had an outside security audit.
+      </p>
+      <p>
+        Putting agents to work and want to try it?
+        <a href="https://github.com/divtandon/The-Guardian/issues">Open an issue on GitHub</a>
+      </p>
+    </footer>
+  </body>
+</html>

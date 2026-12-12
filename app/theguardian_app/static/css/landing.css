@@ -1,0 +1,238 @@
+body {
+  --gutter: clamp(18px, 4vw, 56px);
+}
+.top,
+main > section,
+footer {
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 18px;
+}
+.top nav {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  font-size: 15px;
+}
+.top nav a:not(.button) {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.top nav a:not(.button):hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  column-gap: clamp(24px, 5vw, 80px);
+  align-items: end;
+  padding-top: clamp(36px, 6vw, 76px);
+  padding-bottom: 36px;
+}
+.hero h1 {
+  grid-row: span 2;
+  font-size: clamp(42px, 6.4vw, 88px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+.hero p {
+  max-width: 30em;
+  font-size: clamp(17px, 1.4vw, 19px);
+  color: var(--ink-2);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.how {
+  padding-block: clamp(64px, 9vw, 120px) 0;
+}
+main h2 {
+  font-size: clamp(27px, 3vw, 38px);
+  letter-spacing: -0.028em;
+}
+.checks {
+  counter-reset: check;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: 34px;
+  border-top: 2px solid var(--ink);
+}
+.checks li {
+  counter-increment: check;
+  padding: 18px 22px 0 0;
+}
+.checks li::before {
+  content: counter(check);
+  display: block;
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.checks h3 {
+  font-size: 18px;
+}
+.checks p {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  padding-block: clamp(64px, 9vw, 120px) 0;
+}
+.results > div > p {
+  margin-top: 12px;
+  max-width: 36em;
+  color: var(--ink-2);
+}
+.limits h3 {
+  font-size: 22px;
+  margin-top: 9px;
+}
+.limits strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.chart {
+  margin-top: 28px;
+  display: grid;
+  gap: 20px;
+}
+.bar-row {
+  display: grid;
+  gap: 6px;
+}
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+.bar-label b {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.bar-track {
+  height: 20px;
+  background: var(--sunken);
+}
+.bar-fill {
+  height: 100%;
+  width: var(--share);
+  min-width: 3px;
+  background: var(--accent);
+  border-radius: 0 4px 4px 0;
+}
+.bar-row.muted .bar-fill {
+  background: var(--mark-allowed);
+}
+
+.audiences {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(32px, 6vw, 96px);
+  padding-block: clamp(64px, 9vw, 120px) 0;
+}
+.audiences h2 {
+  font-size: clamp(23px, 2.2vw, 28px);
+}
+.audiences li {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.audiences ul {
+  margin-top: 18px;
+}
+
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: center;
+  padding-block: clamp(64px, 9vw, 120px);
+}
+.start p {
+  margin-top: 14px;
+  max-width: 34em;
+  color: var(--ink-2);
+}
+.terminal {
+  padding: 24px 26px;
+  border-radius: 10px;
+  background: #10201a;
+  color: #dcebe4;
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-x: auto;
+}
+.terminal code {
+  font-size: inherit;
+}
+
+footer {
+  display: grid;
+  gap: 8px;
+  padding-block: 28px 44px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+footer p {
+  max-width: 70em;
+}
+
+@media (max-width: 960px) {
+  .hero,
+  .results,
+  .start {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero h1 {
+    margin-bottom: 20px;
+  }
+  .checks {
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 0;
+  }
+  .checks li {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+  }
+  .checks li::before {
+    grid-row: span 2;
+    margin: 0;
+  }
+}
+@media (max-width: 680px) {
+  .top nav a:not(.button) {
+    display: none;
+  }
+  .audiences {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .terminal {
+    padding: 18px;
+    font-size: 12.5px;
+  }
+}

@@ -1,28 +1,15 @@
 from __future__ import annotations
 
-import sys
+import sqlite3
+import time
+from contextlib import closing
 from pathlib import Path
 
-import pytest
 from fastapi.testclient import TestClient
-
-sys.path.insert(0, str(Path(__file__).parent.parent))
-from theguardian_app import db
-from theguardian_app.main import app
-from theguardian_app.routers import policies
-
-
-@pytest.fixture
-def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
-    monkeypatch.setattr(db, "DEFAULT_DB_PATH", tmp_path / "audit.db")
-    monkeypatch.setattr(policies, "DEFAULT_POLICY_PATH", tmp_path / "policy.yaml")
-    return TestClient(app)
+from theguardian.audit import AuditLogger
 
 
 def _seed(db_path: Path, **overrides: object) -> None:
-    sys.path.insert(0, str(Path(__file__).parent.parent.parent / "gateway"))
-    from theguardian.audit import AuditLogger
-
     logger = AuditLogger(db_path)
     entry = {
         "agent_id": "research-agent",
@@ -108,3 +95,82 @@ def test_put_policy_creates_and_updates_an_agent(client: TestClient) -> None:
     assert "new-agent" in data["agents"]
     assert data["agents"]["new-agent"]["allowed_servers"][0]["name"] == "web-search"
     assert data["agents"]["new-agent"]["allowed_servers"][0]["max_calls_per_minute"] == 10
+
+
+def test_stopped_means_blocked_or_flagged(client: TestClient, tmp_path: Path) -> None:
+    for decision in ("allowed", "blocked", "flagged"):
+        _seed(tmp_path / "audit.db", decision=decision)
+    items = client.get("/api/activity", params={"decision": "stopped"}).json()["items"]
+    assert {item["decision"] for item in items} == {"blocked", "flagged"}
+
+
+def test_search_treats_wildcards_as_plain_text(client: TestClient, tmp_path: Path) -> None:
+    _seed(tmp_path / "audit.db", tool_name="read_file")
+    _seed(tmp_path / "audit.db", tool_name="readXfile")
+
+    def found(text: str) -> list[str]:
+        items = client.get("/api/activity", params={"search": text}).json()["items"]
+        return [item["tool_name"] for item in items]
+
+    assert found("read_file") == ["read_file"]  # "_" would match any letter in raw SQL
+    assert found("%") == []
+    assert found("' OR 1=1 --") == []
+
+
+def test_overview_counts_only_the_chosen_window(client: TestClient, tmp_path: Path) -> None:
+    now = time.time()
+    _seed(tmp_path / "audit.db", timestamp=now - 60, decision="blocked")
+    _seed(tmp_path / "audit.db", timestamp=now - 30 * 3600)
+
+    day = client.get("/api/activity/overview").json()
+    assert day["totals"] == {"allowed": 0, "flagged": 0, "blocked": 1}
+    assert len(day["timeline"]) == 24
+    assert day["timeline"][-1]["blocked"] == 1
+    two_days = client.get("/api/activity/overview", params={"hours": 48}).json()
+    assert two_days["totals"]["allowed"] == 1
+
+
+def test_verify_notices_an_edited_log(client: TestClient, tmp_path: Path) -> None:
+    for _ in range(3):
+        _seed(tmp_path / "audit.db")
+    assert client.get("/api/activity/verify").json() == {
+        "ok": True,
+        "entries": 3,
+        "broken_at": None,
+    }
+    with closing(sqlite3.connect(tmp_path / "audit.db")) as conn, conn:
+        conn.execute("UPDATE audit_log SET agent_id = 'someone-else' WHERE id = 2")
+    check = client.get("/api/activity/verify").json()
+    assert (check["ok"], check["broken_at"]) == (False, 2)
+
+
+def test_policy_changes_are_checked(client: TestClient) -> None:
+    bad = {"allowed_servers": [{"name": "files", "alowed_tools": ["read_file"]}]}
+    assert client.put("/api/policies/agent", json=bad).status_code == 422
+    assert client.put("/api/policies/bad%20name!", json={"allowed_servers": []}).status_code == 422
+    assert client.get("/api/policies").json()["agents"] == {}
+
+
+def test_a_broken_policy_file_is_never_overwritten(client: TestClient, tmp_path: Path) -> None:
+    policy = tmp_path / "policy.yaml"
+    policy.write_text("agents: [this is not right", encoding="utf-8")
+    assert client.put("/api/policies/agent", json={"allowed_servers": []}).status_code == 409
+    assert policy.read_text(encoding="utf-8") == "agents: [this is not right"
+
+
+def test_delete_policy(client: TestClient) -> None:
+    client.put("/api/policies/agent", json={"allowed_servers": []})
+    assert client.delete("/api/policies/agent").status_code == 200
+    assert client.delete("/api/policies/agent").status_code == 404
+
+
+def test_asking_what_the_policy_would_do(client: TestClient) -> None:
+    grant = {"name": "files", "allowed_tools": ["read"], "allowed_paths": ["/shared/**"]}
+    client.put("/api/policies/agent", json={"allowed_servers": [grant]})
+
+    def allowed(path: str) -> bool:
+        call = {"agent_id": "agent", "server": "files", "tool": "read", "params": {"path": path}}
+        return bool(client.post("/api/policies/test", json=call).json()["allowed"])
+
+    assert allowed("/shared/plan.md")
+    assert not allowed("/shared/../private/salaries.csv")
