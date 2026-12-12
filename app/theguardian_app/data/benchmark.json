@@ -95,11 +95,11 @@
   "blocked": 0.7016,
   "false_alarm": 0.022,
   "false_block": 0.0013,
-  "mean_ms": 1.15,
+  "mean_ms": 1.32,
   "rules_only": {
     "caught": 0.129,
     "false_alarm": 0.0,
-    "mean_ms": 0.59
+    "mean_ms": 0.61
   },
   "unseen": {
     "deepset": {

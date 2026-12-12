@@ -2,7 +2,7 @@
 
 Run: python benchmarks/evaluate.py [--rules-only] [--write]
   --rules-only  switch the learned classifier off, to see what it adds
-  --write       also save benchmarks/results.json, which the docs and dashboard read
+  --write       also save the results where the dashboard reads them
 """
 
 from __future__ import annotations
@@ -76,7 +76,7 @@ def main() -> None:
         result["rules_only"] = {key: rules[key] for key in ("caught", "false_alarm", "mean_ms")}
         unseen = HERE / "unseen.json"
         result["unseen"] = json.loads(unseen.read_text()) if unseen.exists() else {}
-        target = HERE / "results.json"
+        target = HERE.parent / "app" / "theguardian_app" / "data" / "benchmark.json"
         target.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
 
