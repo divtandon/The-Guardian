@@ -26,6 +26,8 @@ jobs:
         run: ruff check gateway app demo scripts benchmarks examples
       - name: Type-check (mypy)
         run: mypy gateway/theguardian app/theguardian_app
+      - name: Install a browser for the page tests
+        run: pip install playwright && playwright install --with-deps chromium
       - name: Test (pytest)
         run: pytest gateway/tests app/tests
       - name: Staged demo

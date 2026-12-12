@@ -28,6 +28,7 @@ outside, as an agent and as an admin (`scripts/smoke_test.py`).
 | `app/tests/test_access.py` | Who gets into the dashboard, in each mode? | black-box, hostile inputs |
 | `app/tests/test_api.py` | Do search, overview and policy edits behave? | black-box |
 | `app/tests/test_demo_and_scanner.py` | Is the demo data what the pages claim it is? | both |
+| `app/tests/test_pages_in_a_browser.py` | Do the pages work in Chromium, fit a phone, and never run text from the log? | end to end |
 
 ## Bugs these tests exist for
 
@@ -46,8 +47,8 @@ them. [benchmark.md](benchmark.md) measures it on public data it wasn't trained 
 
 ## What isn't covered
 
-- **The interface in a browser.** Pages were checked by hand in Chromium on desktop and phone
-  sizes, in light and dark. No automated browser tests run in CI, and no other browser was tried.
+- **Other browsers.** The pages are only tested in Chromium. Their look was checked by hand, on
+  desktop and phone sizes, in light and dark.
 - **Many agents at once.** Rate limits and the log are tested for correctness, not under load.
 - **Servers in the wild.** The gateway was tried against the official filesystem server and
   purpose-built ones, not a broad range.
