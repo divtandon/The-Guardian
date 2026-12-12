@@ -4,7 +4,7 @@
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr) minmax(0, 1fr);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface);
   overflow: hidden;
 }
@@ -34,10 +34,10 @@
   cursor: pointer;
 }
 .examples button:hover {
-  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  background: var(--surface);
 }
 .examples button[aria-current] {
-  background: var(--surface);
+  background: var(--raised);
   font-weight: 600;
   box-shadow: inset 3px 0 0 var(--accent);
 }
@@ -87,17 +87,17 @@
 
 .result-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 .result-head .verdict {
-  font-size: 24px;
-  letter-spacing: -0.02em;
+  padding: 6px 18px 6px 13px;
+  font-size: 19px;
 }
 .result-head .verdict svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 .risk {
   font-size: 14px;
@@ -105,7 +105,7 @@
   font-variant-numeric: tabular-nums;
 }
 .outcome {
-  margin: 4px 0 14px;
+  margin: 14px 0;
   color: var(--ink-2);
 }
 .result pre {

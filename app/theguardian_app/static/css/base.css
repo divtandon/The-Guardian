@@ -20,51 +20,33 @@
 }
 
 :root {
-  color-scheme: light dark;
-  --ground: #f3f6f4;
-  --surface: #ffffff;
-  --sunken: #e9eeeb;
-  --ink: #10201a;
-  --ink-2: #45564f;
-  --ink-3: #5a6a63;
-  --line: #d5deda;
-  --line-strong: #a9b8b1;
-  --accent: #0a6847;
-  --accent-ink: #ffffff;
-  --accent-wash: #dcefe6;
-  --stop: #b92d18;
-  --stop-wash: #fbe5e0;
-  --hold: #8a5a00;
-  --hold-wash: #fbefd2;
-  --mark-allowed: #84958e;
-  --mark-flagged: #d98e04;
-  --mark-blocked: #c4321c;
-  --sans: "Hanken Grotesk", system-ui, sans-serif;
+  color-scheme: dark;
+  --ground: #0a0a0a;
+  --surface: #141412;
+  --sunken: #0e0e0d;
+  --raised: #1d1d1a;
+  --ink: #ffffff;
+  --ink-2: #c3c2b7;
+  --ink-3: #96948c;
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.25);
+  --accent: #eb6834;
+  --accent-bright: #f5804f;
+  --accent-ink: #0a0a0a;
+  --accent-wash: rgb(235 104 52 / 0.13);
+  --info: #6aa8ec;
+  --stop: #ff7b6e;
+  --stop-wash: rgb(208 59 59 / 0.17);
+  --hold: #fab219;
+  --hold-wash: rgb(250 178 25 / 0.13);
+  --go: #3fcf97;
+  --go-wash: rgb(27 175 122 / 0.14);
+  --mark-allowed: #3d7f68;
+  --mark-flagged: #d9981f;
+  --mark-blocked: #e5483c;
+  --sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Plex Mono", ui-monospace, Consolas, monospace;
   --radius: 6px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ground: #0d1512;
-    --surface: #14201b;
-    --sunken: #0a110e;
-    --ink: #e8f0ec;
-    --ink-2: #b1c2ba;
-    --ink-3: #8b9d95;
-    --line: #263831;
-    --line-strong: #486057;
-    --accent: #4fc595;
-    --accent-ink: #06150f;
-    --accent-wash: #17362a;
-    --stop: #ff8a75;
-    --stop-wash: #3b1a14;
-    --hold: #f0bb55;
-    --hold-wash: #34280f;
-    --mark-allowed: #6c7f77;
-    --mark-flagged: #d9981f;
-    --mark-blocked: #e5533c;
-  }
 }
 
 *,
@@ -112,7 +94,7 @@ ol {
   list-style: none;
 }
 a {
-  color: var(--accent);
+  color: var(--info);
   text-underline-offset: 3px;
 }
 code,
@@ -146,10 +128,10 @@ textarea {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   color: var(--ink);
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-weight: 750;
+  letter-spacing: 0.04em;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -168,15 +150,15 @@ textarea {
   padding: 8px 18px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: transparent;
   color: var(--ink);
-  font-weight: 560;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
 .button:hover {
-  border-color: var(--ink-2);
+  border-color: var(--ink);
 }
 .button.primary {
   background: var(--accent);
@@ -184,7 +166,8 @@ textarea {
   color: var(--accent-ink);
 }
 .button.primary:hover {
-  background: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  background: var(--accent-bright);
+  border-color: var(--accent-bright);
 }
 .button.danger {
   color: var(--stop);
@@ -203,24 +186,30 @@ textarea {
 .verdict {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  font-size: 14px;
+  gap: 5px;
+  padding: 3px 11px 3px 8px;
+  border-radius: 99px;
+  font-weight: 650;
+  font-size: 13px;
+  line-height: 1.4;
   white-space: nowrap;
 }
 .verdict svg {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
   flex: none;
 }
 .verdict.blocked {
+  background: var(--stop-wash);
   color: var(--stop);
 }
 .verdict.flagged {
+  background: var(--hold-wash);
   color: var(--hold);
 }
 .verdict.allowed {
-  color: var(--ink-2);
+  background: var(--go-wash);
+  color: var(--go);
 }
 
 mark {
@@ -253,8 +242,11 @@ textarea {
   padding: 8px 12px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--sunken);
   font-weight: 400;
+}
+select option {
+  background: var(--surface);
 }
 textarea {
   resize: vertical;
